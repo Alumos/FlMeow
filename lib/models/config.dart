@@ -48,7 +48,11 @@ const defaultPacScript = '''function FindProxyForURL(url, host) {
 }
 ''';
 
-const defaultUserAgents = ['clash-verge/v2.4.2', 'ClashforWindows/0.19.23'];
+const defaultUserAgents = [
+  'clash.meta',
+  'clash-verge/v2.4.2',
+  'ClashforWindows/0.19.23',
+];
 
 const defaultFilters = [
   Filter(

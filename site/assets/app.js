@@ -110,8 +110,8 @@
         ];
       case 'windows':
         return [
-          { id: `windows-${goArch(arch)}-setup.exe`, kind: 'EXE', titleKey: 'winSetup', note: 'noteWinSetup', rec: true },
-          { id: `windows-${goArch(arch)}-portable.zip`, kind: 'ZIP', titleKey: 'winPortable', note: 'noteWinPortable' },
+          { id: 'windows-amd64-setup.exe', kind: 'EXE', titleKey: 'winSetup', note: 'noteWinSetup', rec: true },
+          { id: 'windows-amd64-portable.zip', kind: 'ZIP', titleKey: 'winPortable', note: 'noteWinPortable' },
         ];
       case 'macos':
         return [
@@ -119,11 +119,7 @@
           { id: 'macos-amd64.dmg', kind: 'DMG', title: 'Intel', note: 'noteMacIntel', rec: arch !== 'arm64' },
         ];
       case 'linux':
-        return [
-          { id: `linux-${goArch(arch)}.deb`, kind: 'DEB', title: 'Debian / Ubuntu', short: '.deb', note: 'noteDeb', rec: true },
-          { id: `linux-${goArch(arch)}.rpm`, kind: 'RPM', title: 'Fedora / openSUSE', short: '.rpm', note: 'noteRpm' },
-          { id: `linux-${goArch(arch)}.AppImage`, kind: 'APPIMAGE', title: 'AppImage', note: 'noteAppImage' },
-        ];
+        return [];
       default:
         return [];
     }
@@ -131,7 +127,7 @@
 
   // tool/package.dart check parses these names from this file to hold each release to them.
   function assetName(release, id) {
-    return `FlClash-${release.version}-${id}`;
+    return `FlMeow-${release.version}-${id}`;
   }
 
   function assetHref(release, name) {
@@ -418,29 +414,15 @@
       case 'android':
         return [
           tip(
-            'tipFdroidTitle',
-            'tipFdroid',
-            el(
-              'p',
-              {},
-              el('a', {
-                href: 'https://chen08209.github.io/FlClash-fdroid-repo/repo?fingerprint=789D6D32668712EF7672F9E58DEEB15FBD6DCEEC5AE7A4371EA72F2AAE8A12FD',
-                text: t('tipFdroidLink'),
-              }),
-            ),
-          ),
-          tip(
             'tipIntentTitle',
             'tipIntent',
             commandBlock(
-              ['com.follow.clash.action.START', 'com.follow.clash.action.STOP', 'com.follow.clash.action.TOGGLE'].join(
+              ['com.alumos.flmeow.action.START', 'com.alumos.flmeow.action.STOP', 'com.alumos.flmeow.action.TOGGLE'].join(
                 '\n',
               ),
             ),
           ),
         ];
-      case 'macos':
-        return [tip('tipBrewTitle', 'tipBrew', commandBlock('brew tap chen08209/tap\nbrew install --cask flclash'))];
       case 'linux':
         return [tip('tipTrayTitle', 'tipTray')];
       default:

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fl_clash/features/meowx/account/account_store.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/ui/ui.dart';
@@ -41,9 +42,14 @@ class GlobalState {
     return _instance!;
   }
 
-  String get ua => container
-      .read(patchClashConfigProvider.select((state) => state.globalUa))
-      .takeFirstValid([packageInfo.ua]);
+  String get ua {
+    final useMeowx = container.read(
+      meowSettingsProvider.select((state) => state.useMeowxUa),
+    );
+    return container
+        .read(patchClashConfigProvider.select((state) => state.globalUa))
+        .takeFirstValid([useMeowx ? packageInfo.ua : packageInfo.standardUa]);
+  }
 
   Future<T?> loadingRun<T>(
     FutureOr<T> Function() futureFunction, {

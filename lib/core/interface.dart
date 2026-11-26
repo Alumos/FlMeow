@@ -79,8 +79,9 @@ abstract class CoreHandlerInterface {
     CoreMethod method,
     R Function(Object data) decode, {
     Object? arguments,
+    Duration? timeout,
   }) async {
-    final data = await _call(method, arguments: arguments);
+    final data = await _call(method, arguments: arguments, timeout: timeout);
     return data == null ? null : decode(data);
   }
 
@@ -446,6 +447,18 @@ abstract class CoreHandlerInterface {
       _model(MitmScriptOutput.fromJson),
       arguments: {'name': name},
       timeout: const Duration(hours: 1, minutes: 1),
+    );
+  }
+
+  Future<Map<String, dynamic>?> meowTailscaleStatus(
+    String name, {
+    int timeout = 5000,
+  }) {
+    return _find(
+      CoreMethod.meowTailscaleStatus,
+      _json,
+      arguments: {'name': name, 'timeout': timeout},
+      timeout: Duration(milliseconds: timeout) + const Duration(seconds: 3),
     );
   }
 }

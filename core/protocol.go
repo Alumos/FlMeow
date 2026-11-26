@@ -72,6 +72,8 @@ const (
 	probeOutboundIPMethod CoreMethod = "probe.outboundIp"
 	probeServicesMethod   CoreMethod = "probe.services"
 
+	meowTailscaleStatusMethod CoreMethod = "meow.tailscaleStatus"
+
 	mitmCertificateMethod         CoreMethod = "mitm.certificate"
 	mitmGenerateCertificateMethod CoreMethod = "mitm.generateCertificate"
 	mitmValidateMethod            CoreMethod = "mitm.validate"
@@ -308,4 +310,9 @@ type GeoUpdateStatus struct {
 	Updating bool   `json:"updating"`
 	Skipped  bool   `json:"skipped,omitempty"`
 	Error    string `json:"error,omitempty"`
+}
+
+type MeowTailscaleStatusParams struct {
+	Name    string `json:"name"`
+	Timeout int64  `json:"timeout"`
 }

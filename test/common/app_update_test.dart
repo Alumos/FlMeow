@@ -17,27 +17,24 @@ void main() {
     test('names the APK built for the running ABI', () {
       expect(
         nameOn(Abi.androidArm64, windowsInstalled: false),
-        'FlClash-0.9.4-android-arm64.apk',
+        'FlMeow-0.9.4-android-arm64.apk',
       );
       expect(
         nameOn(Abi.androidArm, windowsInstalled: false),
-        'FlClash-0.9.4-android-armv7.apk',
+        'FlMeow-0.9.4-android-armv7.apk',
       );
       expect(
         nameOn(Abi.androidX64, windowsInstalled: false),
-        'FlClash-0.9.4-android-amd64.apk',
+        'FlMeow-0.9.4-android-amd64.apk',
       );
     });
 
     test('names the Windows installer only for an installed build', () {
       expect(
         nameOn(Abi.windowsX64, windowsInstalled: true),
-        'FlClash-0.9.4-windows-amd64-setup.exe',
+        'FlMeow-0.9.4-windows-amd64-setup.exe',
       );
-      expect(
-        nameOn(Abi.windowsArm64, windowsInstalled: true),
-        'FlClash-0.9.4-windows-arm64-setup.exe',
-      );
+      expect(nameOn(Abi.windowsArm64, windowsInstalled: true), isNull);
       expect(nameOn(Abi.windowsX64, windowsInstalled: false), isNull);
     });
 
@@ -61,11 +58,11 @@ void main() {
 
     expect(
       updateAssetName('v0.9.4-pre.1+2', asset),
-      'FlClash-0.9.4-pre.1.2-android-arm64.apk',
+      'FlMeow-0.9.4-pre.1.2-android-arm64.apk',
     );
     expect(
       updateChecksumsName('v0.9.4-pre.1+2'),
-      'FlClash-0.9.4-pre.1.2-SHA256SUMS',
+      'FlMeow-0.9.4-pre.1.2-SHA256SUMS',
     );
   });
 
@@ -75,21 +72,21 @@ void main() {
 
     test('reads the entry sha256sum wrote for a file', () {
       final sums =
-          '$digest  FlClash-0.9.5-android-arm64.apk\n'
-          '${'0' * 64}  FlClash-0.9.5-windows-amd64-setup.exe\n';
+          '$digest  FlMeow-0.9.5-android-arm64.apk\n'
+          '${'0' * 64}  FlMeow-0.9.5-windows-amd64-setup.exe\n';
 
-      expect(releaseChecksum(sums, 'FlClash-0.9.5-android-arm64.apk'), digest);
+      expect(releaseChecksum(sums, 'FlMeow-0.9.5-android-arm64.apk'), digest);
     });
 
     test('accepts the binary marker, upper case and CRLF', () {
-      final sums = '${digest.toUpperCase()} *FlClash.apk\r\n';
+      final sums = '${digest.toUpperCase()} *FlMeow.apk\r\n';
 
-      expect(releaseChecksum(sums, 'FlClash.apk'), digest);
+      expect(releaseChecksum(sums, 'FlMeow.apk'), digest);
     });
 
     test('answers null for a file the listing does not name', () {
-      expect(releaseChecksum('$digest  other.apk\n', 'FlClash.apk'), isNull);
-      expect(releaseChecksum('not a listing', 'FlClash.apk'), isNull);
+      expect(releaseChecksum('$digest  other.apk\n', 'FlMeow.apk'), isNull);
+      expect(releaseChecksum('not a listing', 'FlMeow.apk'), isNull);
     });
   });
 

@@ -264,7 +264,7 @@ mod tests {
 
     fn pac() -> Target<'static> {
         Target::Pac {
-            url: "http://127.0.0.1:5/flclash.pac?v=0".into(),
+            url: "http://127.0.0.1:5/flmeow.pac?v=0".into(),
         }
     }
 
@@ -437,7 +437,7 @@ mod tests {
                         "set",
                         schema,
                         "autoconfig-url",
-                        "http://127.0.0.1:5/flclash.pac?v=0"
+                        "http://127.0.0.1:5/flmeow.pac?v=0"
                     ],
                     vec!["set", schema, "mode", "auto"],
                 ]
@@ -456,7 +456,7 @@ mod tests {
         assert_eq!(
             keys,
             [
-                ("Proxy Config Script", "http://127.0.0.1:5/flclash.pac?v=0"),
+                ("Proxy Config Script", "http://127.0.0.1:5/flmeow.pac?v=0"),
                 ("ProxyType", "2"),
             ]
         );

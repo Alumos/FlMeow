@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/mitm_module.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/meowx/mesh/mesh_config.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -154,11 +155,26 @@ Map<String, dynamic> inboundConfigOf(
   'skip-auth-prefixes': const <String>[],
 };
 
-Future<RealProfile> makeRealProfileTask(MakeRealProfileState data) async {
-  return compute<MakeRealProfileState, RealProfile>(_makeRealProfileTask, data);
+typedef _MakeRealProfileArgs = ({
+  MakeRealProfileState state,
+  MeshInjection? mesh,
+  bool stripTailscale,
+});
+
+Future<RealProfile> makeRealProfileTask(
+  MakeRealProfileState data, {
+  MeshInjection? mesh,
+  bool stripTailscale = false,
+}) async {
+  return compute<_MakeRealProfileArgs, RealProfile>(_makeRealProfileTask, (
+    state: data,
+    mesh: mesh,
+    stripTailscale: stripTailscale,
+  ));
 }
 
-Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
+Future<RealProfile> _makeRealProfileTask(_MakeRealProfileArgs args) async {
+  final data = args.state;
   final rawConfig = Map.from(data.rawConfig);
   final realPatchConfig = data.realPatchConfig;
   final profilesPath = data.profilesPath;
@@ -428,9 +444,20 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
             fallback: data.defaultExitTarget ?? lastMatchTarget(rules),
           ),
         );
-  rawConfig['rules'] = [...mitmRules, ...rules];
-  final yaml = await _encodeYaml(Map<String, dynamic>.from(rawConfig));
-  return (yaml: yaml, md5: yaml.toMd5(), counts: configCountsOf(rawConfig));
+  final typedConfig = Map<String, dynamic>.from(rawConfig);
+  if (args.mesh != null || args.stripTailscale) {
+    final networking = applyMeowNetworking(
+      typedConfig,
+      rules,
+      stripTailscale: args.stripTailscale,
+      mesh: args.mesh,
+    );
+    typedConfig['rules'] = [...mitmRules, ...networking.rules];
+  } else {
+    typedConfig['rules'] = [...mitmRules, ...rules];
+  }
+  final yaml = await _encodeYaml(typedConfig);
+  return (yaml: yaml, md5: yaml.toMd5(), counts: configCountsOf(typedConfig));
 }
 
 typedef ShakingStoreArgs = ({

@@ -7,6 +7,7 @@ typedef _SetupInputs = (
   PatchClashConfig,
   NetworkProps,
   SetupParams,
+  String,
 );
 
 typedef BuiltProfile = ({
@@ -428,6 +429,12 @@ class SetupAction extends _$SetupAction {
     applyProfileDebounce(silence: true);
   }
 
+  String _meowInputsKey(MeshInjection? mesh) {
+    final meow = ref.read(meowSettingsProvider);
+    return '${meow.useMeowxUa}|${meow.stripSubscriptionTailscale}|'
+        '${mesh?.fingerprint ?? ''}';
+  }
+
   /// Whether the Core runs what the current profile and settings make now.
   Future<bool> inputsApplied() async {
     final applied = _appliedInputs;
@@ -441,12 +448,14 @@ class SetupAction extends _$SetupAction {
     } catch (_) {
       return false;
     }
+    final mesh = await ref.read(meowMeshProvider.notifier).buildInjection();
     return applied ==
         (
           setupState,
           _effectivePatchConfig(ref.read(patchClashConfigProvider)),
           ref.read(networkSettingProvider),
           _appliedParams,
+          _meowInputsKey(mesh),
         );
   }
 
@@ -524,7 +533,13 @@ class SetupAction extends _$SetupAction {
         base: null,
       );
     }
-    final defaultUA = globalState.packageInfo.ua;
+    final meowSettings = ref.read(meowSettingsProvider);
+    final meshInjection = await ref
+        .read(meowMeshProvider.notifier)
+        .buildInjection();
+    final defaultUA = meowSettings.useMeowxUa
+        ? globalState.packageInfo.ua
+        : globalState.packageInfo.standardUa;
     final networkSetting = ref.read(
       networkSettingProvider.select(
         (state) => (
@@ -538,7 +553,9 @@ class SetupAction extends _$SetupAction {
     final isCustom = setupState.profileType == ProfileType.custom;
     final scriptContent = isCustom ? null : await setupState.script?.content;
     final hasScript = scriptContent?.isNotEmpty == true;
-    final profileBase = !isCustom && !hasScript
+    final needsNetworkingRewrite =
+        meshInjection != null || meowSettings.stripSubscriptionTailscale;
+    final profileBase = !isCustom && !hasScript && !needsNetworkingRewrite
         ? await _core.getProfileBase(profileId)
         : null;
     Map<String, dynamic> rawConfig = isCustom
@@ -594,6 +611,8 @@ class SetupAction extends _$SetupAction {
         safeMode: ref.read(safeModeProvider),
         mitmModules: setupState.mitmModules,
       ),
+      mesh: meshInjection,
+      stripTailscale: meowSettings.stripSubscriptionTailscale,
     );
     if (profileBase == null) {
       return (yaml: res.yaml, md5: res.md5, counts: res.counts, base: null);
@@ -803,12 +822,16 @@ class SetupAction extends _$SetupAction {
     }, title: 'build profile');
     final profileFailed = realProfile == null;
     final setupParams = _setupParams.copyWith(base: realProfile?.base);
+    final meshInjection = await ref
+        .read(meowMeshProvider.notifier)
+        .buildInjection();
     final inputs = switch (setupState) {
       final state? when !profileFailed => (
         state,
         realPatchConfig,
         networkSetting,
         _appliedParams,
+        _meowInputsKey(meshInjection),
       ),
       _ => null,
     };

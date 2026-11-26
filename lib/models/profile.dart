@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/meowx/config/subscription_headers.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'clash_config.dart';
@@ -183,14 +184,25 @@ extension ProfileExtension on Profile {
   }
 
   Future<Profile> update({required ValidateConfig validate}) async {
-    final response = await request.getFileResponseForUrl(url);
+    final response = await fetchClashSubscription(
+      (ua) => request.getFileResponseForUrl(url, userAgent: ua),
+      (res) => decompressUnlabeled(res.data ?? Uint8List(0)),
+    );
     final disposition = response.headers.value('content-disposition');
+    final profileTitle = subscriptionTitle(
+      response.headers.value('profile-title'),
+    );
     final userinfo = response.headers.value('subscription-userinfo');
+    final intervalHeader = response.headers.value('profile-update-interval');
     return copyWith(
       label: label.takeFirstValid([
+        profileTitle,
         getFileNameForDisposition(disposition),
         defaultLabel,
       ]),
+      autoUpdateDuration: intervalHeader != null
+          ? subscriptionUpdateInterval(intervalHeader)
+          : autoUpdateDuration,
       subscriptionInfo: SubscriptionInfo.formHString(userinfo),
     ).saveFile(
       decompressUnlabeled(response.data ?? Uint8List(0)),

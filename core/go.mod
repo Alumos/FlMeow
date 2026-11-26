@@ -2,7 +2,10 @@ module core
 
 go 1.27.0
 
-replace github.com/metacubex/mihomo => ./Clash.Meta
+replace (
+	github.com/metacubex/mihomo => ./Clash.Meta
+	github.com/metacubex/sing-tun => ./Clash.Meta/third_party/sing-tun
+)
 
 require (
 	github.com/Microsoft/go-winio v0.6.2

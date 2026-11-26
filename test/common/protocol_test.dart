@@ -6,14 +6,14 @@ void main() {
   group('LinuxProtocolRegistrationPlan', () {
     const plan = LinuxProtocolRegistrationPlan(
       schemes: protocolSchemes,
-      executable: '/home/me/Apps/FlClash.AppImage',
+      executable: '/home/me/Apps/FlMeow.AppImage',
       applicationsDir: '/home/me/.local/share/applications',
     );
 
     test('writes a hidden desktop entry claiming every scheme', () {
       expect(
         plan.desktopPath,
-        '/home/me/.local/share/applications/flclash-url-handler.desktop',
+        '/home/me/.local/share/applications/flmeow-url-handler.desktop',
       );
       expect(
         plan.desktopEntry,
@@ -21,30 +21,30 @@ void main() {
         'Type=Application\n'
         'Name=$appName\n'
         'NoDisplay=true\n'
-        'Exec="/home/me/Apps/FlClash.AppImage" %u\n'
+        'Exec="/home/me/Apps/FlMeow.AppImage" %u\n'
         'MimeType=x-scheme-handler/clash;x-scheme-handler/clashmeta;'
-        'x-scheme-handler/flclash;\n',
+        'x-scheme-handler/flmeow;\n',
       );
     });
 
     test('makes the entry the default handler for every scheme', () {
       expect(plan.xdgMimeArguments, [
         'default',
-        'flclash-url-handler.desktop',
+        'flmeow-url-handler.desktop',
         'x-scheme-handler/clash',
         'x-scheme-handler/clashmeta',
-        'x-scheme-handler/flclash',
+        'x-scheme-handler/flmeow',
       ]);
     });
 
     test('escapes reserved characters in the executable path', () {
       const plan = LinuxProtocolRegistrationPlan(
-        schemes: ['flclash'],
-        executable: r'/opt/my "apps"/$HOME/100%/Fl`Clash\bin',
+        schemes: ['flmeow'],
+        executable: r'/opt/my "apps"/$HOME/100%/Fl`Meow\bin',
         applicationsDir: '/tmp',
       );
 
-      expect(plan.exec, r'"/opt/my \"apps\"/\$HOME/100%%/Fl\`Clash\\bin" %u');
+      expect(plan.exec, r'"/opt/my \"apps\"/\$HOME/100%%/Fl\`Meow\\bin" %u');
     });
   });
 }

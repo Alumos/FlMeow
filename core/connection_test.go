@@ -8,6 +8,7 @@ import (
 	"github.com/metacubex/mihomo/adapter"
 	"github.com/metacubex/mihomo/adapter/outbound"
 	"github.com/metacubex/mihomo/adapter/provider"
+	"github.com/metacubex/mihomo/component/netreset"
 	"github.com/metacubex/mihomo/constant"
 	cp "github.com/metacubex/mihomo/constant/provider"
 	"github.com/metacubex/mihomo/tunnel"
@@ -101,5 +102,17 @@ func TestResetNetworkResetsEveryProvidersNodeOfOneName(t *testing.T) {
 
 	if first.resets != 1 || second.resets != 1 {
 		t.Fatalf("ResetNetwork ran %d and %d times, want 1 each", first.resets, second.resets)
+	}
+}
+
+func TestResetNetworkRunsNetresetHooks(t *testing.T) {
+	calls := 0
+	unregister := netreset.Register(func() { calls++ })
+	t.Cleanup(unregister)
+
+	handleResetNetwork()
+
+	if calls != 1 {
+		t.Fatalf("netreset hook ran %d times, want 1", calls)
 	}
 }

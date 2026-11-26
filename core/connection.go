@@ -1,6 +1,7 @@
 package core
 
 import (
+	"github.com/metacubex/mihomo/component/netreset"
 	"github.com/metacubex/mihomo/component/resolver"
 	"github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/dns"
@@ -69,6 +70,7 @@ func handleNetworkChanged() {
 func handleResetNetwork() {
 	handleCloseConnections()
 	resetOutbounds()
+	netreset.Run()
 	handleNetworkChanged()
 }
 

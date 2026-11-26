@@ -37,7 +37,7 @@ void main() {
   test('an install-config link reports its url', () async {
     await listen();
 
-    await emit('flclash://install-config?url=https://example.com/a.yaml');
+    await emit('flmeow://install-config?url=https://example.com/a.yaml');
 
     expect(received, ['https://example.com/a.yaml']);
   });
@@ -45,7 +45,7 @@ void main() {
   test('an install-config link without a url is ignored', () async {
     await listen();
 
-    await emit('flclash://install-config');
+    await emit('flmeow://install-config');
 
     expect(received, isEmpty);
   });
@@ -53,8 +53,8 @@ void main() {
   test('an install-config link with a blank url is ignored', () async {
     await listen();
 
-    await emit('flclash://install-config?url=');
-    await emit('flclash://install-config?url=%20');
+    await emit('flmeow://install-config?url=');
+    await emit('flmeow://install-config?url=%20');
 
     expect(received, isEmpty);
   });
@@ -62,7 +62,7 @@ void main() {
   test('a link for another host is ignored', () async {
     await listen();
 
-    await emit('flclash://open-profile?url=https://example.com/a.yaml');
+    await emit('flmeow://open-profile?url=https://example.com/a.yaml');
 
     expect(received, isEmpty);
   });
@@ -75,7 +75,7 @@ void main() {
 
     expect(linkManager.subscription, isNot(same(first)));
 
-    await emit('flclash://install-config?url=https://example.com/a.yaml');
+    await emit('flmeow://install-config?url=https://example.com/a.yaml');
 
     expect(received, ['https://example.com/a.yaml']);
   });
@@ -107,13 +107,13 @@ void main() {
       final calls = <String>[];
       messenger.setMockMethodCallHandler(channel, (call) async {
         calls.add(call.method);
-        return ['flclash://install-config?url=https://example.com/a.yaml'];
+        return ['flmeow://install-config?url=https://example.com/a.yaml'];
       });
       final uris = <Uri>[];
       final subscription = androidLinks(channel).listen(uris.add);
       await pumpEventQueue();
 
-      await push('flclash://install-config?url=https://example.com/b.yaml');
+      await push('flmeow://install-config?url=https://example.com/b.yaml');
       await pumpEventQueue();
 
       expect(calls, ['takeLinks']);
@@ -130,7 +130,7 @@ void main() {
 
     linkManager.destroy();
     linkManager.destroy();
-    await emit('flclash://install-config?url=https://example.com/a.yaml');
+    await emit('flmeow://install-config?url=https://example.com/a.yaml');
 
     expect(linkManager.subscription, isNull);
     expect(received, isEmpty);
@@ -145,7 +145,7 @@ void main() {
     });
 
     test('unwraps the url of an install-config link for every scheme', () {
-      for (final scheme in ['clash', 'clashmeta', 'flclash']) {
+      for (final scheme in ['clash', 'clashmeta', 'flmeow']) {
         expect(
           profileUrlFromQrCodes([
             '$scheme://install-config?url=https%3A%2F%2Fexample.com%2Fa.yaml',
@@ -184,7 +184,7 @@ void main() {
       expect(
         profileUrlFromQrCodes([
           'plain text',
-          'flclash://install-config?url=https://example.com/first.yaml',
+          'flmeow://install-config?url=https://example.com/first.yaml',
           'https://example.com/second.yaml',
         ]),
         'https://example.com/first.yaml',

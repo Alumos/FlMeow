@@ -1,4 +1,4 @@
-cask "flclash" do
+cask "flmeow" do
   version "VERSION"
 
   on_macos do
@@ -7,12 +7,12 @@ cask "flclash" do
     sha256 arm:   "ARM_SHA256",
            intel: "AMD_SHA256"
 
-    url "https://github.com/chen08209/FlClash/releases/download/v#{version}/FlClash-#{version}-macos-#{arch}.dmg"
+    url "https://github.com/Alumos/FlMeow/releases/download/v#{version}/FlMeow-#{version}-macos-#{arch}.dmg"
   end
 
-  name "FlClash"
-  desc "Multi-platform proxy client based on ClashMeta"
-  homepage "https://github.com/chen08209/FlClash"
+  name "FlMeow"
+  desc "Multi-platform proxy client based on meowx-core"
+  homepage "https://github.com/Alumos/FlMeow"
 
   livecheck do
     url :url
@@ -21,21 +21,21 @@ cask "flclash" do
 
   depends_on :macos
 
-  app "FlClash.app"
+  app "FlMeow.app"
 
   postflight_steps do
     run "/usr/bin/xattr",
-        args:           ["-rd", "com.apple.quarantine", "{{appdir}}/FlClash.app"],
-        writable_paths: ["FlClash.app"],
+        args:           ["-rd", "com.apple.quarantine", "{{appdir}}/FlMeow.app"],
+        writable_paths: ["FlMeow.app"],
         writable_base:  :appdir
   end
 
-  uninstall quit: "com.follow.clash"
+  uninstall quit: "com.alumos.flmeow"
 
   zap trash: [
-    "~/Library/Application Support/com.follow.clash",
-    "~/Library/Caches/com.follow.clash",
-    "~/Library/Preferences/com.follow.clash.plist",
-    "~/Library/Saved Application State/com.follow.clash.savedState",
+    "~/Library/Application Support/com.alumos.flmeow",
+    "~/Library/Caches/com.alumos.flmeow",
+    "~/Library/Preferences/com.alumos.flmeow.plist",
+    "~/Library/Saved Application State/com.alumos.flmeow.savedState",
   ]
 end

@@ -23,7 +23,7 @@ if [ -z "$FLCLASH_ROOT_STAGE" ]; then
 fi
 
 dir=${0%/*}
-id=flclash_mitm_ca
+id=flmeow_mitm_ca
 module=/data/adb/modules/$id
 pending=/data/adb/modules_update/$id
 
@@ -33,7 +33,7 @@ case $1 in
     cert=$3
     # The manager overwrites a pending update, so its CA is kept aside to be
     # taken out of the mounted copy.
-    work=/data/local/tmp/flclash-root
+    work=/data/local/tmp/flmeow-root
     rm -rf "$work"
     mkdir -m 700 "$work"
     stale=

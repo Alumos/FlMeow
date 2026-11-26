@@ -158,7 +158,7 @@ void main() {
     await tester.pumpAndSettle();
     await submitInput(tester, 'clash-verge/v3.0.0');
 
-    expect(saved(), ['clash-verge/v3.0.0', defaultUserAgents.last]);
+    expect(saved(), ['clash-verge/v3.0.0', ...defaultUserAgents.skip(1)]);
     expect(selected(), 'clash-verge/v3.0.0');
   });
 
@@ -173,7 +173,10 @@ void main() {
     await tester.tap(find.text(currentAppLocalizations.delete));
     await tester.pumpAndSettle();
 
-    expect(saved(), [defaultUserAgents.first]);
+    expect(
+      saved(),
+      defaultUserAgents.take(defaultUserAgents.length - 1).toList(),
+    );
     expect(selected(), isNull);
     expect(find.text(defaultUserAgents.last), findsNothing);
   });

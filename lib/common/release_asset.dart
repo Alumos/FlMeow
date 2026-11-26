@@ -2,7 +2,7 @@
 import 'dart:convert';
 import 'dart:ffi' show Abi;
 
-const releaseFilePrefix = 'FlClash';
+const releaseFilePrefix = 'FlMeow';
 
 enum ReleaseLine { dev, rs }
 
@@ -96,7 +96,6 @@ SelfUpdateAsset? selfUpdateAssetFor(Abi abi, {required bool windowsInstalled}) {
     Abi.androidArm => apk(ReleaseArch.armv7),
     Abi.androidX64 => apk(ReleaseArch.amd64),
     Abi.windowsX64 when windowsInstalled => setup(ReleaseArch.amd64),
-    Abi.windowsArm64 when windowsInstalled => setup(ReleaseArch.arm64),
     _ => null,
   };
 }

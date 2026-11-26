@@ -157,6 +157,10 @@ class _RecordingCoreHandler extends CoreHandlerInterface {
         'route-version': 3,
         'held': [true, false],
       },
+      CoreMethod.meowTailscaleStatus => {
+        'state': 'Running',
+        'magicDNSSuffix': 'meowx.internal',
+      },
       _ => null,
     };
     return model == null ? result : model(result);
@@ -279,6 +283,8 @@ void main() {
     await handler.getTraffic(true);
     await handler.closeConnection('connection-1');
     await handler.updateGeoData('GeoIp');
+    final tsStatus = await handler.meowTailscaleStatus('喵窝', timeout: 3000);
+    expect(tsStatus, containsPair('state', 'Running'));
 
     for (final method in CoreMethod.values) {
       if (handler.calls[method] case final Object arguments) {

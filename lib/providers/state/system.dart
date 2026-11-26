@@ -226,16 +226,36 @@ Future<List<String>> vpnRouteAddress(Ref ref) async {
   final bypassPrivateRoute = ref.watch(
     networkSettingProvider.select((state) => state.bypassPrivateRoute),
   );
+  final meshSettings = ref.watch(
+    meowSettingsProvider.select(
+      (state) => (
+        enabled: state.meshEnabled,
+        controlUrl: state.meshControlUrl,
+        sites: state.meshSites,
+      ),
+    ),
+  );
   final network = await modules;
+  var routeAddress = routes.routeAddress.isEmpty
+      ? const <String>[]
+      : {...routes.routeAddress, ...network.routeAddress}.toList();
+  var routeExcludeAddress = {
+    ...routes.routeExcludeAddress,
+    ...?network.routeExcludeAddress?.values,
+  }.toList();
+  if (meshSettings.enabled && meshSettings.controlUrl.isNotEmpty) {
+    final adjusted = meshAdjustRoutes(
+      routeAddress,
+      routeExcludeAddress,
+      ref.read(meowMeshProvider.notifier).tunRoutes(),
+    );
+    routeAddress = adjusted.routeAddress;
+    routeExcludeAddress = adjusted.routeExclude;
+  }
   return routes
       .copyWith(
-        routeAddress: routes.routeAddress.isEmpty
-            ? const []
-            : {...routes.routeAddress, ...network.routeAddress}.toList(),
-        routeExcludeAddress: {
-          ...routes.routeExcludeAddress,
-          ...?network.routeExcludeAddress?.values,
-        }.toList(),
+        routeAddress: routeAddress,
+        routeExcludeAddress: routeExcludeAddress,
       )
       .vpnRouteAddress(bypassPrivateRoute: bypassPrivateRoute);
 }
@@ -255,11 +275,29 @@ Future<VpnOptions> vpnOptions(Ref ref) async {
       (state) => (tun: state.tun, mixedPort: state.mixedPort),
     ),
   );
+  final meshSettings = ref.watch(
+    meowSettingsProvider.select(
+      (state) => (
+        enabled: state.meshEnabled,
+        controlUrl: state.meshControlUrl,
+        sites: state.meshSites,
+      ),
+    ),
+  );
   final vpnSetting = ref.watch(vpnSettingProvider);
   final safeMode = ref.watch(safeModeProvider);
   final routeAddress = ref.watch(vpnRouteAddressProvider.future);
   final modules = ref.watch(mitmModuleNetworkProvider.future);
   final tun = clashConfig.tun;
+  var bypassDomain =
+      (await modules).bypassDomain?.applyTo(networkSetting.bypassDomain) ??
+      networkSetting.bypassDomain;
+  if (meshSettings.enabled && meshSettings.controlUrl.isNotEmpty) {
+    bypassDomain = meshNarrowBypass(
+      bypassDomain,
+      ref.read(meowMeshProvider.notifier).tunRoutes(),
+    );
+  }
   return VpnOptions(
     enable: vpnSetting.enable && !safeMode,
     stack: tun.stack.name,
@@ -272,9 +310,7 @@ Future<VpnOptions> vpnOptions(Ref ref) async {
     dnsHijacking: vpnSetting.dnsHijacking,
     accessControlProps: vpnSetting.accessControlProps,
     allowBypass: vpnSetting.allowBypass,
-    bypassDomain:
-        (await modules).bypassDomain?.applyTo(networkSetting.bypassDomain) ??
-        networkSetting.bypassDomain,
+    bypassDomain: bypassDomain,
     routeAddress: await routeAddress,
     mtu: tun.mtu,
     congestionController: tun.congestionController,

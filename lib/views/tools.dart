@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/meowx/meowx.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -60,6 +61,13 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     );
   }
 
+  Widget _getMeowXList() {
+    return generateSection(
+      title: MeowStrings.of(context).sectionTitle,
+      items: const [MeowPanelEntry(), MeowMeshEntry()],
+    );
+  }
+
   Widget _getSettingList() {
     return generateSection(
       title: context.appLocalizations.settings,
@@ -92,6 +100,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
           );
         },
       ),
+      _getMeowXList(),
       _getSettingList(),
       _getOtherList(developerMode),
     ];

@@ -1,8 +1,8 @@
 script_template: inno_setup.iss
-app_id: 728B3532-C74B-4870-9068-BE70FE12A3E6
-app_name: FlClash
-publisher: chen08209
-publisher_url: https://github.com/chen08209/FlClash
-display_name: FlClash
-executable_name: FlClash.exe
+app_id: 55F7BCE8-EF86-4473-9A86-8B449A2265F0
+app_name: FlMeow
+publisher: Alumos
+publisher_url: https://github.com/Alumos/FlMeow
+display_name: FlMeow
+executable_name: FlMeow.exe
 setup_icon_file: windows\runner\resources\app_icon.ico
