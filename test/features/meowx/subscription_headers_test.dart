@@ -68,47 +68,47 @@ void main() {
 
     test('returns first response when Clash YAML is returned', () async {
       final calls = <String?>[];
-      final res = await fetchClashSubscription<String>(
-        (ua) async {
-          calls.add(ua);
-          return 'proxies:\n  - name: a\n';
-        },
-        utf8.encode,
-      );
+      final res = await fetchClashSubscription<String>((ua) async {
+        calls.add(ua);
+        return 'proxies:\n  - name: a\n';
+      }, utf8.encode);
       expect(calls, equals([null]));
       expect(res, contains('proxies:'));
     });
 
-    test('retries with clash.meta UA when first response is share links', () async {
-      final calls = <String?>[];
-      final res = await fetchClashSubscription<String>(
-        (ua) async {
+    test(
+      'retries with clash.meta UA when first response is share links',
+      () async {
+        final calls = <String?>[];
+        final res = await fetchClashSubscription<String>((ua) async {
           calls.add(ua);
           if (ua == null) {
             return 'vmess://aaa\nvless://bbb\n';
           }
           return 'proxies:\n  - name: ok\n';
-        },
-        utf8.encode,
-      );
-      expect(calls, equals([null, clashCompatUa]));
-      expect(res, contains('proxies:'));
-    });
+        }, utf8.encode);
+        expect(calls, equals([null, clashCompatUa]));
+        expect(res, contains('proxies:'));
+      },
+    );
 
-    test('throws MessageException when both responses are share links', () async {
-      await expectLater(
-        () => fetchClashSubscription<String>(
-          (_) async => 'vmess://aaa\nss://bbb\n',
-          utf8.encode,
-        ),
-        throwsA(
-          isA<MessageException>().having(
-            (e) => e.message,
-            'message',
-            equals(subscriptionShareLinkMessage),
+    test(
+      'throws MessageException when both responses are share links',
+      () async {
+        await expectLater(
+          () => fetchClashSubscription<String>(
+            (_) async => 'vmess://aaa\nss://bbb\n',
+            utf8.encode,
           ),
-        ),
-      );
-    });
+          throwsA(
+            isA<MessageException>().having(
+              (e) => e.message,
+              'message',
+              equals(subscriptionShareLinkMessage),
+            ),
+          ),
+        );
+      },
+    );
   });
 }

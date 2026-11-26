@@ -117,7 +117,11 @@ void main() {
       expect(sites, _ruleSetSites.keys.toSet());
       // Rules carry their own RULE-SET names; sub-rules a custom profile
       // never writes.
-      expect(_firstArguments('parseRules'), ['rawCfg.Rule', 'rawRules']);
+      expect(_firstArguments('parseRules'), [
+        'rawCfg.Rule',
+        'rawCfg.PriorityRule',
+        'rawRules',
+      ]);
       for (final MapEntry(key: site, value: overrides)
           in _ruleSetSites.entries) {
         expect(overrides.ruleSets, {'x'}, reason: site);

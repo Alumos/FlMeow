@@ -265,9 +265,10 @@ class MeowAccountController extends Notifier<MeowAccountState> {
           validate: (path, key) => core.validateProfile(path, key),
         );
       } else {
-        saved = await Profile.normal(url: url, label: sub.name).update(
-          validate: (path, key) => core.validateProfile(path, key),
-        );
+        saved = await Profile.normal(
+          url: url,
+          label: sub.name,
+        ).update(validate: (path, key) => core.validateProfile(path, key));
       }
       ref.read(profilesProvider.notifier).put(saved);
       ref.read(currentProfileIdProvider.notifier).value = saved.id;

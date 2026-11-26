@@ -74,7 +74,9 @@ class Ipv4Cidr {
     if (ip == null) {
       return null;
     }
-    final prefix = slash == -1 ? 32 : int.tryParse(trimmed.substring(slash + 1));
+    final prefix = slash == -1
+        ? 32
+        : int.tryParse(trimmed.substring(slash + 1));
     if (prefix == null || prefix < 0 || prefix > 32) {
       return null;
     }
@@ -280,9 +282,10 @@ NetworkingPatch applyMeowNetworking(
   final remove = <String>{
     if (stripTailscale || mesh != null) ...subscriptionNodes,
     if (mesh != null)
-      for (final proxy in (rawConfig['proxies'] is List
-          ? rawConfig['proxies'] as List
-          : const []))
+      for (final proxy
+          in (rawConfig['proxies'] is List
+              ? rawConfig['proxies'] as List
+              : const []))
         if (proxy is Map && proxy['name'] == meshOutboundName) meshOutboundName,
   };
   final newRules = remove.isEmpty
@@ -622,7 +625,18 @@ List<String> _decimalGlobs(Set<int> allowed) {
     }
   }
 
-  for (final digit in const ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) {
+  for (final digit in const [
+    '0',
+    '1',
+    '2',
+    '3',
+    '4',
+    '5',
+    '6',
+    '7',
+    '8',
+    '9',
+  ]) {
     walk(digit);
   }
   return out;

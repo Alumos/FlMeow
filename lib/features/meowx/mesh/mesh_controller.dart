@@ -145,10 +145,7 @@ class MeowMeshController extends Notifier<MeowMeshUiState> {
         _scheduleWake();
       } else if (!next && prev == true) {
         _cancelTimers();
-        state = state.copyWith(
-          status: MeowMeshPhase.idle,
-          clearRuntime: true,
-        );
+        state = state.copyWith(status: MeowMeshPhase.idle, clearRuntime: true);
       }
     });
     final settings = ref.read(meowSettingsProvider);
@@ -251,7 +248,8 @@ class MeowMeshController extends Notifier<MeowMeshUiState> {
     }
     try {
       final status = await client.meshStatus(token);
-      if (!ref.mounted || ref.read(meowSettingsProvider).account.token != token) {
+      if (!ref.mounted ||
+          ref.read(meowSettingsProvider).account.token != token) {
         return;
       }
       _apiOk();
@@ -660,10 +658,7 @@ class MeowMeshController extends Notifier<MeowMeshUiState> {
         _syncPhase();
         return;
       }
-      state = state.copyWith(
-        runtime: runtime,
-        clearMessage: runtime.running,
-      );
+      state = state.copyWith(runtime: runtime, clearMessage: runtime.running);
       if (runtime.running) {
         _setAuthKey(null);
         final id = runtime.self?.id;

@@ -44,7 +44,9 @@ class _MeowPanelAccountPageState extends ConsumerState<MeowPanelAccountPage> {
     if (ref.read(isMeowLoggedInProvider)) {
       final subs = ref.read(meowAccountProvider).remoteSubs;
       if (subs.value?.isEmpty ?? true) {
-        unawaited(ref.read(meowAccountProvider.notifier).refreshSubscriptions());
+        unawaited(
+          ref.read(meowAccountProvider.notifier).refreshSubscriptions(),
+        );
       }
       unawaited(ref.read(meowMeshProvider.notifier).refreshPanelStatus());
     }
@@ -353,7 +355,8 @@ class _MeowPanelAccountPageState extends ConsumerState<MeowPanelAccountPage> {
                 ListItem.open(
                   leading: const GlyphIcon(AppGlyphs.devices),
                   title: Text(s.manageMesh),
-                  subtitle: meshState.selfAddress(settings.meshNodeId).isNotEmpty
+                  subtitle:
+                      meshState.selfAddress(settings.meshNodeId).isNotEmpty
                       ? Text(meshState.selfAddress(settings.meshNodeId))
                       : null,
                   widget: const MeowMeshPage(),

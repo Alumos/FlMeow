@@ -20,8 +20,9 @@ class MeowStrings {
   String get notSignedIn => isZh ? '未登录' : 'Not signed in';
   String get signedIn => isZh ? '已登录' : 'Signed in';
   String get sessionExpired => isZh ? '登录已过期' : 'Session expired';
-  String get sessionExpiredMessage =>
-      isZh ? '登录已过期，请重新登录。已导入的本地订阅不受影响。' : 'Session expired. Sign in again. Local profiles are kept.';
+  String get sessionExpiredMessage => isZh
+      ? '登录已过期，请重新登录。已导入的本地订阅不受影响。'
+      : 'Session expired. Sign in again. Local profiles are kept.';
 
   String get panelHost => isZh ? '主控地址' : 'Panel URL';
   String get panelHostHint => 'https://panel.example.com';
@@ -53,7 +54,8 @@ class MeowStrings {
 
   String get accountSection => isZh ? '账户' : 'Account';
   String get mySubscriptions => isZh ? '我的订阅' : 'My Subscriptions';
-  String get loadingSubscriptions => isZh ? '正在获取订阅列表…' : 'Loading subscriptions…';
+  String get loadingSubscriptions =>
+      isZh ? '正在获取订阅列表…' : 'Loading subscriptions…';
   String get loadFailed => isZh ? '加载失败' : 'Failed to load';
   String get noSubscriptions => isZh ? '当前账号下暂无订阅' : 'No subscriptions found';
   String get importSub => isZh ? '导入' : 'Import';
@@ -67,7 +69,8 @@ class MeowStrings {
   String get confirm => isZh ? '确定' : 'Confirm';
 
   String get options => isZh ? '选项' : 'Options';
-  String get useMeowxUa => isZh ? '使用 MeowX 订阅 UA' : 'Use MeowX Subscription UA';
+  String get useMeowxUa =>
+      isZh ? '使用 MeowX 订阅 UA' : 'Use MeowX Subscription UA';
   String get useMeowxUaDesc => isZh
       ? '拉取订阅时携带 MeowX 客户端标识，获取专属节点'
       : 'Send MeowX client UA when fetching subscriptions';
@@ -111,8 +114,9 @@ class MeowStrings {
   String get siteRouter => isZh ? '站点路由器' : 'Site Router';
   String copiedText(String value) => isZh ? '已复制：$value' : 'Copied: $value';
 
-  String get loginRequiredForMesh =>
-      isZh ? '请先登录妙妙屋X 主控以使用喵窝组网。' : 'Sign in to MeowX Panel first to use MeowNest.';
+  String get loginRequiredForMesh => isZh
+      ? '请先登录妙妙屋X 主控以使用喵窝组网。'
+      : 'Sign in to MeowX Panel first to use MeowNest.';
   String get signInNow => isZh ? '前往登录' : 'Sign in';
   String get tunTip => isZh
       ? '建议开启 TUN 模式以完整访问喵窝内的局域网设备、SSH 与 ICMP 服务。'

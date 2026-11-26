@@ -13,15 +13,11 @@ import 'crypto.dart';
 import 'models.dart';
 
 class PanelClient {
-  PanelClient(
-    String base, {
-    Dio? dio,
-    CertCache? cache,
-    List<int>? rootPub,
-  }) : base = normalizeBase(base),
-       _dio = dio ?? _directDio(),
-       _cache = cache ?? const PrefsCertCache(),
-       _rootPub = rootPub;
+  PanelClient(String base, {Dio? dio, CertCache? cache, List<int>? rootPub})
+    : base = normalizeBase(base),
+      _dio = dio ?? _directDio(),
+      _cache = cache ?? const PrefsCertCache(),
+      _rootPub = rootPub;
 
   static String userAgent = 'MeowX/$meowxCompatVersion (${_platformLabel()})';
 

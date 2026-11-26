@@ -13,14 +13,7 @@ class MeshApiException extends PanelException {
   final int status;
 }
 
-enum MeshErrorAction {
-  relogin,
-  recheck,
-  conflict,
-  backoff,
-  unreachable,
-  other,
-}
+enum MeshErrorAction { relogin, recheck, conflict, backoff, unreachable, other }
 
 MeshErrorAction meshErrorAction(Object error) {
   final status = error is MeshApiException ? error.status : null;
@@ -250,7 +243,8 @@ class RemoteSubscription {
       for (final item in list)
         if (item is Map)
           RemoteSubscription(
-            name: item['name']?.toString() ??
+            name:
+                item['name']?.toString() ??
                 item['filename']?.toString() ??
                 '订阅',
             filename: item['filename']?.toString() ?? '',
@@ -279,7 +273,10 @@ class RemoteSubscription {
       }
       return uri
           .replace(
-            queryParameters: {...uri.queryParameters, 'token': subscriptionToken},
+            queryParameters: {
+              ...uri.queryParameters,
+              'token': subscriptionToken,
+            },
           )
           .toString();
     }
@@ -616,9 +613,10 @@ class MeshDeviceList {
           ?MeshSite.parse(item),
       ],
       sharedDevices: [
-        for (final item in (raw['shared_devices'] is List
-            ? raw['shared_devices'] as List
-            : const []))
+        for (final item
+            in (raw['shared_devices'] is List
+                ? raw['shared_devices'] as List
+                : const []))
           ?MeshDevice.parse(item),
       ],
       complete: err.isEmpty,
@@ -736,9 +734,8 @@ class TailscaleRuntimeStatus {
       authUrl: target['authURL']?.toString() ?? '',
       self: TailscalePeer.tryParse(target['self']),
       peers: [
-        for (final item in (target['peers'] is List
-            ? target['peers'] as List
-            : const []))
+        for (final item
+            in (target['peers'] is List ? target['peers'] as List : const []))
           ?TailscalePeer.tryParse(item),
       ],
       health: _parseStrings(target['health']),
@@ -758,10 +755,7 @@ class TailscaleRuntimeStatus {
         : (raw.containsKey('state')
               ? TailscaleRuntimeStatus.tryParse(raw)
               : null);
-    return (
-      status: status,
-      error: (err == null || err.isEmpty) ? null : err,
-    );
+    return (status: status, error: (err == null || err.isEmpty) ? null : err);
   }
 }
 

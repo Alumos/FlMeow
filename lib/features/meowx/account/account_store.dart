@@ -165,7 +165,9 @@ class MeowSettingsNotifier extends Notifier<MeowSettings> {
     }
   }
 
-  Future<void> update(MeowSettings Function(MeowSettings current) updater) async {
+  Future<void> update(
+    MeowSettings Function(MeowSettings current) updater,
+  ) async {
     _dirty = true;
     final next = updater(state);
     if (next == state) {
@@ -196,7 +198,6 @@ final isMeowLoggedInProvider = Provider<bool>(
 );
 
 final isMeowSessionExpiredProvider = Provider<bool>(
-  (ref) => ref.watch(
-    meowSettingsProvider.select((s) => s.account.isSessionExpired),
-  ),
+  (ref) =>
+      ref.watch(meowSettingsProvider.select((s) => s.account.isSessionExpired)),
 );

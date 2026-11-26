@@ -8,9 +8,8 @@ import 'package:fl_clash/features/meowx/panel/crypto.dart';
 import 'package:fl_clash/features/meowx/panel/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-typedef _RpcResponder = ({int status, Object body}) Function(
-  Map<String, dynamic> inner,
-);
+typedef _RpcResponder =
+    ({int status, Object body}) Function(Map<String, dynamic> inner);
 
 class _MockPanelAdapter implements HttpClientAdapter {
   _MockPanelAdapter({
@@ -67,8 +66,8 @@ class _MockPanelAdapter implements HttpClientAdapter {
         info: utf8.encode(MeowCrypto.rpcS2C),
       );
       final plainBytes = await MeowCrypto.open(cipherBody, key: c2s);
-      final inner =
-          (json.decode(utf8.decode(plainBytes)) as Map).cast<String, dynamic>();
+      final inner = (json.decode(utf8.decode(plainBytes)) as Map)
+          .cast<String, dynamic>();
       receivedInner.add(inner);
 
       final reply = onRpc(inner);
@@ -166,10 +165,11 @@ void main() {
       expect(PanelClient.parseDohAnswer({'Answer': const []}), isNull);
     });
 
-    test('performs login, 2FA, subscriptions, GET /user/token, and profile', () async {
-      late _MockPanelAdapter adapter;
-      final client = createClient(
-        (inner) {
+    test(
+      'performs login, 2FA, subscriptions, GET /user/token, and profile',
+      () async {
+        late _MockPanelAdapter adapter;
+        final client = createClient((inner) {
           switch (inner['path']) {
             case '/login':
               if (inner['username'] == 'twofa') {
@@ -219,105 +219,112 @@ void main() {
             default:
               return (status: 404, body: {'error': 'unknown'});
           }
-        },
-        onAdapter: (a) => adapter = a,
-      );
+        }, onAdapter: (a) => adapter = a);
 
-      final ok = await client.login(username: 'alice', password: 'pw');
-      expect(ok, isA<LoginSuccess>());
-      expect((ok as LoginSuccess).token, equals('session_tok'));
+        final ok = await client.login(username: 'alice', password: 'pw');
+        expect(ok, isA<LoginSuccess>());
+        expect((ok as LoginSuccess).token, equals('session_tok'));
 
-      final twoFa = await client.login(username: 'twofa', password: 'pw');
-      expect(twoFa, isA<LoginNeeds2FA>());
-      expect((twoFa as LoginNeeds2FA).twoFactorToken, equals('tf_99'));
+        final twoFa = await client.login(username: 'twofa', password: 'pw');
+        expect(twoFa, isA<LoginNeeds2FA>());
+        expect((twoFa as LoginNeeds2FA).twoFactorToken, equals('tf_99'));
 
-      final verified = await client.login2fa(
-        twoFactorToken: 'tf_99',
-        code: '123456',
-      );
-      expect((verified as LoginSuccess).token, equals('session_2fa'));
+        final verified = await client.login2fa(
+          twoFactorToken: 'tf_99',
+          code: '123456',
+        );
+        expect((verified as LoginSuccess).token, equals('session_2fa'));
 
-      final subToken = await client.subscriptionToken('session_tok');
-      expect(subToken, equals('sub_tok_abc'));
-      final tokenReq = adapter.receivedInner.last;
-      expect(tokenReq['path'], equals('/user/token'));
-      expect(tokenReq['method'], equals('GET'));
+        final subToken = await client.subscriptionToken('session_tok');
+        expect(subToken, equals('sub_tok_abc'));
+        final tokenReq = adapter.receivedInner.last;
+        expect(tokenReq['path'], equals('/user/token'));
+        expect(tokenReq['method'], equals('GET'));
 
-      final subs = await client.subscriptions('session_tok');
-      expect(subs, hasLength(1));
-      expect(subs.first.name, equals('Main'));
+        final subs = await client.subscriptions('session_tok');
+        expect(subs, hasLength(1));
+        expect(subs.first.name, equals('Main'));
 
-      final prof = await client.profile('session_tok');
-      expect(prof.nickname, equals('Alice Updated'));
-    });
+        final prof = await client.profile('session_tok');
+        expect(prof.nickname, equals('Alice Updated'));
+      },
+    );
 
-    test('performs mesh endpoints and preserves HTTP error status codes', () async {
-      final client = createClient((inner) {
-        switch (inner['path']) {
-          case '/user/mesh/status':
-            return (
-              status: 200,
-              body: {
-                'available': true,
-                'control_url': 'https://hs.example.com',
-                'magic_dns': 'meowx.internal',
-                'device_limit': 5,
-              },
-            );
-          case '/user/mesh/enroll':
-            return (
-              status: 200,
-              body: {
-                'auth_key': 'tskey-auth-123',
-                'control_url': 'https://hs.example.com',
-                'magic_dns': 'meowx.internal',
-                'sites': [
-                  {'id': 1, 'original': '192.168.10.0/24'},
-                ],
-              },
-            );
-          case '/user/mesh/devices':
-            return (
-              status: 200,
-              body: {
-                'devices': [
-                  {'id': 7, 'name': 'laptop', 'ipv4': '100.64.0.7', 'online': true},
-                ],
-                'sites': const [],
-              },
-            );
-          case '/user/mesh/devices/7':
-            return (status: 200, body: {'success': true});
-          default:
-            return (status: 409, body: {'error': 'device limit reached'});
-        }
-      });
+    test(
+      'performs mesh endpoints and preserves HTTP error status codes',
+      () async {
+        final client = createClient((inner) {
+          switch (inner['path']) {
+            case '/user/mesh/status':
+              return (
+                status: 200,
+                body: {
+                  'available': true,
+                  'control_url': 'https://hs.example.com',
+                  'magic_dns': 'meowx.internal',
+                  'device_limit': 5,
+                },
+              );
+            case '/user/mesh/enroll':
+              return (
+                status: 200,
+                body: {
+                  'auth_key': 'tskey-auth-123',
+                  'control_url': 'https://hs.example.com',
+                  'magic_dns': 'meowx.internal',
+                  'sites': [
+                    {'id': 1, 'original': '192.168.10.0/24'},
+                  ],
+                },
+              );
+            case '/user/mesh/devices':
+              return (
+                status: 200,
+                body: {
+                  'devices': [
+                    {
+                      'id': 7,
+                      'name': 'laptop',
+                      'ipv4': '100.64.0.7',
+                      'online': true,
+                    },
+                  ],
+                  'sites': const [],
+                },
+              );
+            case '/user/mesh/devices/7':
+              return (status: 200, body: {'success': true});
+            default:
+              return (status: 409, body: {'error': 'device limit reached'});
+          }
+        });
 
-      final status = await client.meshStatus('tok');
-      expect(status.available, isTrue);
-      expect(status.controlUrl, equals('https://hs.example.com'));
+        final status = await client.meshStatus('tok');
+        expect(status.available, isTrue);
+        expect(status.controlUrl, equals('https://hs.example.com'));
 
-      final enroll = await client.meshEnroll(
-        'tok',
-        hostname: 'laptop',
-        os: 'macOS',
-        version: '0.5.5',
-      );
-      expect(enroll.authKey, equals('tskey-auth-123'));
-      expect(enroll.sites.single.advertised, equals('192.168.10.0/24'));
+        final enroll = await client.meshEnroll(
+          'tok',
+          hostname: 'laptop',
+          os: 'macOS',
+          version: '0.5.5',
+        );
+        expect(enroll.authKey, equals('tskey-auth-123'));
+        expect(enroll.sites.single.advertised, equals('192.168.10.0/24'));
 
-      final devices = await client.meshDevices('tok');
-      expect(devices.devices.single.ipv4, equals('100.64.0.7'));
+        final devices = await client.meshDevices('tok');
+        expect(devices.devices.single.ipv4, equals('100.64.0.7'));
 
-      await client.meshDeleteDevice('tok', 7);
+        await client.meshDeleteDevice('tok', 7);
 
-      await expectLater(
-        () => client.meshDeleteDevice('tok', 99),
-        throwsA(
-          isA<MeshApiException>().having((e) => e.status, 'status', 409),
-        ),
-      );
-    });
+        await expectLater(
+          () => client.meshDeleteDevice('tok', 99),
+          throwsA(
+            isA<MeshApiException>().having((e) => e.status, 'status', 409),
+          ),
+        );
+      },
+    );
 
     test('clears cert cache when RPC decryption fails', () async {
       late _MockPanelAdapter adapter;

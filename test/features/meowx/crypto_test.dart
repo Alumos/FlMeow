@@ -38,24 +38,27 @@ void main() {
       };
     }
 
-    test('verifies a valid certificate and matches domain case-insensitively', () async {
-      final cert = await signCert(domain: 'Panel.Example.COM');
-      final verified = await MeowCrypto.verifyCert(
-        cert,
-        host: 'panel.example.com',
-        rootPub: rootPubBytes,
-        nowUnix: 1700000000,
-      );
-      expect(verified, equals(masterPubBytes));
+    test(
+      'verifies a valid certificate and matches domain case-insensitively',
+      () async {
+        final cert = await signCert(domain: 'Panel.Example.COM');
+        final verified = await MeowCrypto.verifyCert(
+          cert,
+          host: 'panel.example.com',
+          rootPub: rootPubBytes,
+          nowUnix: 1700000000,
+        );
+        expect(verified, equals(masterPubBytes));
 
-      final offThread = await MeowCrypto.verifyCertOffThread(
-        cert,
-        host: 'panel.example.com',
-        rootPub: rootPubBytes,
-        nowUnix: 1700000000,
-      );
-      expect(offThread, equals(masterPubBytes));
-    });
+        final offThread = await MeowCrypto.verifyCertOffThread(
+          cert,
+          host: 'panel.example.com',
+          rootPub: rootPubBytes,
+          nowUnix: 1700000000,
+        );
+        expect(offThread, equals(masterPubBytes));
+      },
+    );
 
     test('accepts string expireUnix', () async {
       final cert = await signCert(expireUnix: '2000000000');
@@ -157,70 +160,75 @@ void main() {
       serverPub = (await serverKeyPair.extractPublicKey()).bytes;
     });
 
-    test('roundtrips RPC request and response with X25519 + HKDF + AEAD', () async {
-      final ephemeral = await MeowCrypto.ephemeralFromSeed(
-        List<int>.generate(32, (i) => i + 1),
-      );
-      final keys = await MeowCrypto.rpcKeys(
-        ephemeral: ephemeral,
-        masterPub: serverPub,
-      );
-      final singleC2S = await MeowCrypto.deriveKey(
-        ephemeral: ephemeral,
-        masterPub: serverPub,
-        info: MeowCrypto.rpcC2S,
-      );
-      expect(
-        await keys.c2s.extractBytes(),
-        equals(await singleC2S.extractBytes()),
-      );
+    test(
+      'roundtrips RPC request and response with X25519 + HKDF + AEAD',
+      () async {
+        final ephemeral = await MeowCrypto.ephemeralFromSeed(
+          List<int>.generate(32, (i) => i + 1),
+        );
+        final keys = await MeowCrypto.rpcKeys(
+          ephemeral: ephemeral,
+          masterPub: serverPub,
+        );
+        final singleC2S = await MeowCrypto.deriveKey(
+          ephemeral: ephemeral,
+          masterPub: serverPub,
+          info: MeowCrypto.rpcC2S,
+        );
+        expect(
+          await keys.c2s.extractBytes(),
+          equals(await singleC2S.extractBytes()),
+        );
 
-      final requestPlain = utf8.encode('{"path":"/login","method":"POST"}');
-      final envelope = await MeowCrypto.sealRpcRequest(
-        ephemeral: ephemeral,
-        masterPub: serverPub,
-        plain: requestPlain,
-        key: keys.c2s,
-      );
-      expect(envelope.length, equals(32 + 12 + requestPlain.length + 16));
+        final requestPlain = utf8.encode('{"path":"/login","method":"POST"}');
+        final envelope = await MeowCrypto.sealRpcRequest(
+          ephemeral: ephemeral,
+          masterPub: serverPub,
+          plain: requestPlain,
+          key: keys.c2s,
+        );
+        expect(envelope.length, equals(32 + 12 + requestPlain.length + 16));
 
-      final clientPub = envelope.sublist(0, 32);
-      final cipherBody = envelope.sublist(32);
+        final clientPub = envelope.sublist(0, 32);
+        final cipherBody = envelope.sublist(32);
 
-      final shared = await X25519().sharedSecretKey(
-        keyPair: serverKeyPair,
-        remotePublicKey: SimplePublicKey(clientPub, type: KeyPairType.x25519),
-      );
-      final hkdf = Hkdf(hmac: Hmac.sha256(), outputLength: 32);
-      final salt = [...clientPub, ...serverPub];
-      final serverC2S = await hkdf.deriveKey(
-        secretKey: shared,
-        nonce: salt,
-        info: utf8.encode(MeowCrypto.rpcC2S),
-      );
-      final serverS2C = await hkdf.deriveKey(
-        secretKey: shared,
-        nonce: salt,
-        info: utf8.encode(MeowCrypto.rpcS2C),
-      );
+        final shared = await X25519().sharedSecretKey(
+          keyPair: serverKeyPair,
+          remotePublicKey: SimplePublicKey(clientPub, type: KeyPairType.x25519),
+        );
+        final hkdf = Hkdf(hmac: Hmac.sha256(), outputLength: 32);
+        final salt = [...clientPub, ...serverPub];
+        final serverC2S = await hkdf.deriveKey(
+          secretKey: shared,
+          nonce: salt,
+          info: utf8.encode(MeowCrypto.rpcC2S),
+        );
+        final serverS2C = await hkdf.deriveKey(
+          secretKey: shared,
+          nonce: salt,
+          info: utf8.encode(MeowCrypto.rpcS2C),
+        );
 
-      final decryptedReq = await MeowCrypto.open(cipherBody, key: serverC2S);
-      expect(decryptedReq, equals(requestPlain));
+        final decryptedReq = await MeowCrypto.open(cipherBody, key: serverC2S);
+        expect(decryptedReq, equals(requestPlain));
 
-      final responsePlain = utf8.encode('{"token":"tok_123","username":"cat"}');
-      final responseBody = await MeowCrypto.seal(
-        responsePlain,
-        key: serverS2C,
-        nonce: MeowCrypto.randomBytes(12),
-      );
-      final decryptedRes = await MeowCrypto.openRpcResponse(
-        ephemeral: ephemeral,
-        masterPub: serverPub,
-        body: responseBody,
-        key: keys.s2c,
-      );
-      expect(decryptedRes, equals(responsePlain));
-    });
+        final responsePlain = utf8.encode(
+          '{"token":"tok_123","username":"cat"}',
+        );
+        final responseBody = await MeowCrypto.seal(
+          responsePlain,
+          key: serverS2C,
+          nonce: MeowCrypto.randomBytes(12),
+        );
+        final decryptedRes = await MeowCrypto.openRpcResponse(
+          ephemeral: ephemeral,
+          masterPub: serverPub,
+          body: responseBody,
+          key: keys.s2c,
+        );
+        expect(decryptedRes, equals(responsePlain));
+      },
+    );
 
     test('fails when response ciphertext is tampered', () async {
       final ephemeral = await MeowCrypto.newEphemeral();

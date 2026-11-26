@@ -195,7 +195,7 @@ void main() {
     await tester.tap(find.text(currentAppLocalizations.delete));
     await tester.pumpAndSettle();
 
-    expect(saved(), [defaultUserAgents.last, 'Legacy/1.0']);
+    expect(saved(), [...defaultUserAgents.skip(1), 'Legacy/1.0']);
     expect(selected(), 'Legacy/1.0');
   });
 }

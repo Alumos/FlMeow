@@ -77,7 +77,8 @@ class _MeowMeshPageState extends ConsumerState<MeowMeshPage> {
       return;
     }
     final err = ref.read(meowMeshProvider).message;
-    if (err != null && ref.read(meowMeshProvider).status == MeowMeshPhase.error) {
+    if (err != null &&
+        ref.read(meowMeshProvider).status == MeowMeshPhase.error) {
       dialogs.showBanner(err, level: BannerLevel.error);
     } else {
       dialogs.showBanner(s.leftMeshBanner, level: BannerLevel.info);
@@ -207,7 +208,9 @@ class _MeowMeshPageState extends ConsumerState<MeowMeshPage> {
           onPressed: meshState.busy
               ? null
               : () {
-                  unawaited(ref.read(meowMeshProvider.notifier).refreshStatus());
+                  unawaited(
+                    ref.read(meowMeshProvider.notifier).refreshStatus(),
+                  );
                 },
           icon: const GlyphIcon(AppGlyphs.refresh),
         ),
@@ -313,10 +316,7 @@ class _MeowMeshPageState extends ConsumerState<MeowMeshPage> {
                   ListItem(
                     title: Text(s.deviceLimit),
                     subtitle: Text(
-                      meshDeviceLimitText(
-                        meshState.deviceLimit!,
-                        isZh: s.isZh,
-                      ),
+                      meshDeviceLimitText(meshState.deviceLimit!, isZh: s.isZh),
                     ),
                   ),
               ],
