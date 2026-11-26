@@ -1,7 +1,7 @@
 name: fl_clash
 description: A multi-platform proxy client based on meowx-core, combining FlClash shell with Miu & MeowNest support.
 publish_to: 'none'
-version: 0.9.4+2026110401
+version: 0.1.0+2026112601
 environment:
   sdk: '>=3.10.0 <4.0.0'
   flutter: '>=3.50.0'
