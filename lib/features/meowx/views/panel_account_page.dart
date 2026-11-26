@@ -112,10 +112,12 @@ class _MeowPanelAccountPageState extends ConsumerState<MeowPanelAccountPage> {
     if (sub.trafficUsed != null &&
         sub.trafficTotal != null &&
         sub.trafficTotal! > 0) {
+      final used = sub.trafficUsed!.traffic;
+      final total = sub.trafficTotal!.traffic;
       parts.add(
         s.trafficSummary(
-          sub.trafficUsed!.traffic.show,
-          sub.trafficTotal!.traffic.show,
+          '${used.value}${used.unit}',
+          '${total.value}${total.unit}',
         ),
       );
     }
@@ -234,7 +236,6 @@ class _MeowPanelAccountPageState extends ConsumerState<MeowPanelAccountPage> {
   Widget _buildOptionsSection(MeowStrings s, MeowSettings settings) {
     return generateSection(
       title: s.options,
-      last: true,
       items: [
         ListItem.toggle(
           title: Text(s.useMeowxUa),

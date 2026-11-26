@@ -69,9 +69,12 @@ class PanelClient {
       ),
     );
     dio.httpClientAdapter = IOHttpClientAdapter(
-      createHttpClient: () => HttpClient()
-        ..findProxy = (_) => 'DIRECT'
-        ..badCertificateCallback = null,
+      createHttpClient: () {
+        final client = HttpClient();
+        client.findProxy = (_) => 'DIRECT';
+        client.badCertificateCallback = null;
+        return client;
+      },
     );
     return dio;
   }
@@ -143,9 +146,9 @@ class PanelClient {
     );
     dio.httpClientAdapter = IOHttpClientAdapter(
       createHttpClient: () {
-        final client = HttpClient()
-          ..findProxy = (_) => 'DIRECT'
-          ..badCertificateCallback = null;
+        final client = HttpClient();
+        client.findProxy = (_) => 'DIRECT';
+        client.badCertificateCallback = null;
         client.connectionFactory = (uri, _, _) {
           final port = uri.hasPort && uri.port != 0
               ? uri.port

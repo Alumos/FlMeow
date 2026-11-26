@@ -371,7 +371,6 @@ class _MeowMeshPageState extends ConsumerState<MeowMeshPage> {
             ),
           if (settings.meshEnabled || settings.meshNodeId != null)
             generateSection(
-              last: true,
               items: [
                 ListItem(
                   title: Text(

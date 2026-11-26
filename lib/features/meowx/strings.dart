@@ -11,6 +11,7 @@ class MeowStrings {
 
   final bool isZh;
 
+  String get sectionTitle => isZh ? '妙妙屋X' : 'MeowX';
   String get panelTitle => isZh ? '妙妙屋X 主控' : 'MeowX Panel';
   String get panelLogin => isZh ? '登录妙妙屋X 主控' : 'Sign In to MeowX Panel';
   String get meshTitle => isZh ? '喵窝组网' : 'MeowNest Mesh';

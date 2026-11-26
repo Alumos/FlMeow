@@ -88,14 +88,8 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Check format
-        run: dart format --output=none --set-exit-if-changed lib test tool plugins
-
       - name: Analyze
         run: flutter analyze --no-fatal-infos
-
-      - name: Analyze with the rsFeature checks stripped
-        run: bash tool/strip_check.sh
 
       - name: Skip the Go core build hook
         run: |
@@ -106,6 +100,18 @@ jobs:
 
       - name: Check coverage
         run: dart run tool/check_coverage.dart coverage/lcov.info 70
+
+      - name: Check format
+        if: always()
+        run: |
+          if ! dart format --output=none --set-exit-if-changed lib test tool plugins; then
+            dart format lib test tool plugins
+            git diff -- lib test tool plugins
+            exit 1
+          fi
+
+      - name: Analyze with the rsFeature checks stripped
+        run: bash tool/strip_check.sh
 
   plugins:
     name: Plugins
