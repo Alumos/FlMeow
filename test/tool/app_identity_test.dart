@@ -10,11 +10,12 @@ YamlMap _yaml(String path) => loadYaml(_read(path)) as YamlMap;
 
 void main() {
   test('the app keeps its name', () {
-    expect(appName, 'FlClash');
+    expect(appName, 'FlMeow');
+    expect(appBinaryName, 'FlMeowPre');
     final installer = _yaml('windows/packaging/exe/make_config.yaml');
     expect(
       installer['display_name'],
-      appName,
+      appBinaryName,
       reason: 'the installer repoints the autostart Run value by this name',
     );
   });
@@ -22,7 +23,7 @@ void main() {
   test('macOS names and labels the bundle as the package', () {
     expect(
       _read('macos/Runner/Configs/AppInfo.xcconfig'),
-      contains('PRODUCT_NAME = $appName\n'),
+      contains('PRODUCT_NAME = $appBinaryName\n'),
     );
     expect(
       _read('macos/Runner/Configs/AppInfo.xcconfig'),
@@ -39,13 +40,13 @@ void main() {
     expect(dmg['title'], appName);
     expect(
       (dmg['contents'] as YamlList).map((item) => item['path']),
-      contains('$appName.app'),
+      contains('$appBinaryName.app'),
     );
   });
 
   test('Windows names the installer, folders and data directory', () {
-    const productDirectory = 'clash';
-    const binary = appName;
+    const productDirectory = 'flmeow-pre';
+    const binary = appBinaryName;
     expect(
       _read('windows/CMakeLists.txt'),
       contains('set(BINARY_NAME "$binary")'),
@@ -54,22 +55,22 @@ void main() {
     expect(runner, contains('"FileDescription", "$appName"'));
     expect(runner, contains('"ProductName", "$productDirectory"'));
     expect(runner, contains('"OriginalFilename", "$binary.exe"'));
-    expect(runner, contains('"InternalName", "clash"'));
+    expect(runner, contains('"InternalName", "$productDirectory"'));
     expect(
       _read('windows/runner/main.cpp'),
       contains('window.Create(L"$appName"'),
     );
 
     final installer = _yaml('windows/packaging/exe/make_config.yaml');
-    expect(installer['app_name'], appName);
-    expect(installer['display_name'], appName);
+    expect(installer['app_name'], appBinaryName);
+    expect(installer['display_name'], appBinaryName);
     expect(installer['executable_name'], '$binary.exe');
-    expect(installer['app_id'], '728B3532-C74B-4870-9068-BE70FE12A3E6');
+    expect(installer['app_id'], '3B696383-177E-4E11-A072-2AFC35146148');
     expect(installer['install_dir_name'], isNull);
     expect(
       _read('windows/packaging/exe/inno_setup.iss'),
       contains(
-        r'{userappdata}\com.follow\'
+        r'{userappdata}\com.alumos\'
         '$productDirectory',
       ),
     );
@@ -78,7 +79,7 @@ void main() {
   test('Linux installs under the app binary and package names', () {
     expect(
       _read('linux/CMakeLists.txt'),
-      contains('set(BINARY_NAME "$appName")'),
+      contains('set(BINARY_NAME "$appBinaryName")'),
     );
     expect(
       _read('linux/CMakeLists.txt'),
@@ -95,7 +96,7 @@ void main() {
     }
     expect(
       _yaml('linux/packaging/deb/make_config.yaml')['package_name'],
-      appName,
+      appBinaryName,
     );
     expect(
       _yaml('linux/packaging/rpm/make_config.yaml')['package_name'],
