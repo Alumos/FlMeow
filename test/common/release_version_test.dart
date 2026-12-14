@@ -72,7 +72,12 @@ void main() {
     test('previews only a numbered rs', () {
       expect(_v('v1.2.0-rs.1').isPreview, isTrue);
       expect(_v('v1.2.0-rs.1+2').isPreview, isTrue);
-      for (final tag in ['v1.2.0', 'v1.2.0-pre.1', 'v1.2.0-rs', 'v1.2.0-rs.x']) {
+      for (final tag in [
+        'v1.2.0',
+        'v1.2.0-pre.1',
+        'v1.2.0-rs',
+        'v1.2.0-rs.x',
+      ]) {
         expect(_v(tag).isPreview, isFalse, reason: tag);
       }
     });

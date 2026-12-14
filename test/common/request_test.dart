@@ -418,10 +418,8 @@ void main() {
       () async {
         final request = requestAnswering({
           api: () => json({'message': 'rate limited'}, 403),
-          feed: () => ResponseBody.fromString(
-            feedOf([...unnamed, 'v1.2.0-rs.2']),
-            200,
-          ),
+          feed: () =>
+              ResponseBody.fromString(feedOf([...unnamed, 'v1.2.0-rs.2']), 200),
           published('v1.2.0-rs.2'): redirect,
         });
 

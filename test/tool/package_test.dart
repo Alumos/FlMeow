@@ -479,7 +479,10 @@ hooks:
         File(
           p.join(out, checksums),
         ).readAsLinesSync().map((l) => l.split('  ').last),
-        ['FlMeow-Pre-0.9.4-linux-amd64.deb', 'FlMeow-Pre-0.9.4-macos-arm64.dmg'],
+        [
+          'FlMeow-Pre-0.9.4-linux-amd64.deb',
+          'FlMeow-Pre-0.9.4-macos-arm64.dmg',
+        ],
       );
       expect(
         File(p.join(out, 'FlMeow-Pre-0.9.4-macos-arm64.dmg')).existsSync(),
