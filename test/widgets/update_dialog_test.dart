@@ -33,7 +33,7 @@ class _ReleaseAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    if (options.uri.path.endsWith('/${updateChecksumsName('v0.8.96')}')) {
+    if (options.uri.path.endsWith('/${updateChecksumsName('v0.8.96-rs.1')}')) {
       return ResponseBody.fromString(sums, 200);
     }
     return asset();
@@ -76,8 +76,22 @@ class _FeedAdapter implements HttpClientAdapter {
   ) async {
     requests++;
     await gate;
+    final tag = release['tag_name'];
+    final listed = options.uri.path.endsWith('/releases');
     return ResponseBody.fromString(
-      jsonEncode(release),
+      jsonEncode(
+        listed
+            ? [
+                {
+                  ...release,
+                  'draft': false,
+                  'assets': [
+                    if (tag is String) {'name': updateChecksumsName(tag)},
+                  ],
+                },
+              ]
+            : release,
+      ),
       200,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
@@ -108,7 +122,7 @@ class _FailingAdapter implements HttpClientAdapter {
 /// one newer than the running build.
 _FeedAdapter _serveRelease(
   String? body, {
-  String? tag = 'v0.8.96',
+  String? tag = 'v0.8.96-rs.1',
   Future<void>? gate,
 }) {
   final previous = request.dio.httpClientAdapter;
@@ -344,8 +358,8 @@ void main() {
     });
 
     for (final download in <UpdateDownload>[
-      const UpdateDownloading('v0.8.96'),
-      const UpdateReady('v0.8.96', '/tmp/update'),
+      const UpdateDownloading('v0.8.96-rs.1'),
+      const UpdateReady('v0.8.96-rs.1', '/tmp/update'),
     ]) {
       testWidgets('shows a person the ${download.runtimeType} instead', (
         tester,
@@ -369,7 +383,7 @@ void main() {
   });
 
   group('a build that updates itself', () {
-    const asset = 'FlClash-0.8.96-android-arm64.apk';
+    const asset = 'FlMeow-Pre-0.8.96-rs.1-android-arm64.apk';
     final package = utf8.encode('package');
     final digest = sha256.convert(package).toString();
     late Directory home;
@@ -453,7 +467,7 @@ void main() {
       tester,
     ) async {
       request.releaseDio.httpClientAdapter = _ReleaseAdapter(
-        sums: '$digest  FlClash-0.8.96-android-armv7.apk\n',
+        sums: '$digest  FlMeow-Pre-0.8.96-rs.1-android-armv7.apk\n',
         asset: () => ResponseBody.fromBytes(package, 200),
       );
 
@@ -468,7 +482,7 @@ void main() {
 
       expect(container.read(appUpdateStateProvider), isA<UpdateIdle>());
       expect(launched, [
-        Uri.parse('https://github.com/$repository/releases/tag/v0.8.96'),
+        Uri.parse('https://github.com/$repository/releases/tag/v0.8.96-rs.1'),
       ]);
       expect(
         printed,
@@ -497,7 +511,7 @@ void main() {
       );
 
       final ready = container.read(appUpdateStateProvider) as UpdateReady;
-      expect(ready.tag, 'v0.8.96');
+      expect(ready.tag, 'v0.8.96-rs.1');
       expect(File(ready.path).readAsBytesSync(), package);
       expect(shows('Update failed'), isFalse);
 
@@ -536,7 +550,7 @@ void main() {
     'a manual check of a current build says so and keeps the setting',
     (tester) async {
       final container = await pumpApp(tester);
-      _serveRelease(_bulletsOnly, tag: 'v$_runningVersion');
+      _serveRelease(_bulletsOnly, tag: 'v$_runningVersion-rs.1');
 
       final shown = checkUpdate(container, user: true);
       await tester.pumpAndSettle();

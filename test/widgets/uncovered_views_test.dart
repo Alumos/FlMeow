@@ -7,6 +7,7 @@ import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/common/app_update.dart';
 import 'package:fl_clash/common/exception.dart';
 import 'package:fl_clash/common/l10n_labels.dart';
+import 'package:fl_clash/common/release_asset.dart';
 import 'package:fl_clash/common/request.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
@@ -465,7 +466,15 @@ void main() {
 
     adapter.response.complete(
       ResponseBody.fromString(
-        jsonEncode({'tag_name': 'v0.0.0'}),
+        jsonEncode([
+          {
+            'draft': false,
+            'tag_name': 'v0.0.0-rs.1',
+            'assets': [
+              {'name': updateChecksumsName('v0.0.0-rs.1')},
+            ],
+          },
+        ]),
         200,
         headers: {
           Headers.contentTypeHeader: [Headers.jsonContentType],

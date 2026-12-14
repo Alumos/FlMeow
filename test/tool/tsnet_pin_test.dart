@@ -48,20 +48,20 @@ void main() {
         (
           os: ReleaseOs.linux,
           bundle: 'build/linux/arm64/release/bundle',
-          core: 'FlClashCore',
+          core: 'FlMeowPreCore',
           library: 'libconcord_tsnet.so',
         ),
         (
           os: ReleaseOs.windows,
           bundle: 'build/windows/arm64/runner/Release',
-          core: 'FlClashCore.exe',
+          core: 'FlMeowPreCore.exe',
           library: 'concord_tsnet.dll',
         ),
         (
           os: ReleaseOs.macos,
           bundle:
-              'build/macos/Build/Products/Release/FlClash.app/Contents/MacOS',
-          core: 'FlClashCore',
+              'build/macos/Build/Products/Release/FlMeowPre.app/Contents/MacOS',
+          core: 'FlMeowPreCore',
           library: 'libconcord_tsnet.dylib',
         ),
       ];

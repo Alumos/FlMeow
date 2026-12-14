@@ -168,10 +168,10 @@ void main() {
     expect(await systemEntry.isEnabled(), isTrue);
     expect(await systemEntry.setEnabled(true), isTrue);
 
-    expect(queries, [(id: appName, executable: executable)]);
+    expect(queries, [(id: appBinaryName, executable: executable)]);
     expect(updates, [
       (
-        id: appName,
+        id: appBinaryName,
         displayName: appName,
         executable: executable,
         enabled: true,
