@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/compute.dart';
+import 'package:fl_clash/common/constant.dart' show tcpDelayTestUrl;
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:test/test.dart';
@@ -482,8 +483,10 @@ void main() {
         'https://group.test',
       );
       expect(
-        hide(
+        computeHideTimeout(
           groups: [withTestUrl],
+          allGroups: [withTestUrl],
+          selectedMap: const {},
           defaultTestUrl: tcpDelayTestUrl,
           delayMap: {
             'https://group.test': {'fast': -1},

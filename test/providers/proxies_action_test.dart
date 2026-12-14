@@ -1099,7 +1099,9 @@ void main() {
         container.read(delayDataSourceProvider.notifier).value = {
           'https://group.test': {'HK-01': 320},
         };
-        when(core.testDelay(_delayTest(tcpDelayTestUrl, 'HK-01'))).thenAnswer(
+        when(
+          () => core.testDelay(_delayTest(tcpDelayTestUrl, 'HK-01')),
+        ).thenAnswer(
           (_) async =>
               const Delay(name: 'HK-01', url: tcpDelayTestUrl, value: 35),
         );
