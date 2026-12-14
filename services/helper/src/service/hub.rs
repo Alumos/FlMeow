@@ -53,7 +53,7 @@ use tokio::sync::Semaphore;
     all(feature = "windows-service", target_os = "windows"),
     target_os = "linux"
 )))]
-const LISTEN_PORT: u16 = 47890;
+const LISTEN_PORT: u16 = 47892;
 const MAX_HEADER_BYTES: usize = 16 * 1024;
 const HEADER_READ_TIMEOUT: Duration = Duration::from_secs(5);
 const SHUTDOWN_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
@@ -653,10 +653,10 @@ mod tests {
     use std::io;
 
     #[cfg(not(target_os = "linux"))]
-    const ALLOWED_CORE_ADDRESS: &str = r"\\.\pipe\FlClashCore_0123456789abcdef0123456789abcdef";
+    const ALLOWED_CORE_ADDRESS: &str = r"\\.\pipe\FlMeowPreCore_0123456789abcdef0123456789abcdef";
     #[cfg(target_os = "linux")]
     const ALLOWED_CORE_ADDRESS: &str =
-        "/run/user/1000/FlClash/0123456789abcdef0123456789abcdef.sock";
+        "/run/user/1000/FlMeowPre/0123456789abcdef0123456789abcdef.sock";
 
     async fn response_bytes(response: HttpResponse) -> Bytes {
         response.into_body().collect().await.unwrap().to_bytes()
@@ -684,7 +684,7 @@ mod tests {
 
     #[tokio::test]
     async fn ping_returns_running_helper_path_for_verified_core() {
-        let response = ping_response(Ok(PathBuf::from("FlClashHelperService.exe")));
+        let response = ping_response(Ok(PathBuf::from("FlMeowPreHelperService.exe")));
 
         assert_eq!(response.status(), StatusCode::OK);
         assert_eq!(
@@ -693,7 +693,7 @@ mod tests {
         );
         assert_eq!(
             response_bytes(response).await,
-            Bytes::from_static(b"FlClashHelperService.exe")
+            Bytes::from_static(b"FlMeowPreHelperService.exe")
         );
     }
 
@@ -933,9 +933,9 @@ mod tests {
             let dir = {
                 let run_dir = PathBuf::from(format!("/run/user/{uid}"));
                 if run_dir.is_dir() {
-                    run_dir.join("FlClash")
+                    run_dir.join("FlMeowPre")
                 } else {
-                    PathBuf::from("/tmp/FlClash")
+                    PathBuf::from("/tmp/FlMeowPre")
                 }
             };
             std::fs::create_dir_all(&dir).expect("create Core socket directory");

@@ -21,8 +21,8 @@ class BuildConfig {
 
   static const _defaults = BuildConfig(
     concordDir: 'concord',
-    coreBundleId: 'com.follow.clash.core',
-    productName: 'FlClash',
+    coreBundleId: 'com.alumos.flmeow.pre.core',
+    productName: 'FlMeowPre',
     helperDir: 'services/helper',
   );
 

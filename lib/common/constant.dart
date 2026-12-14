@@ -11,30 +11,33 @@ import 'package:flutter/widgets.dart';
 import 'layout.dart';
 import 'system.dart';
 
-/// Subscription servers match it in the User-Agent and the Helper accepts a
-/// Core socket only under a directory of this name.
-const appName = 'FlClash';
+/// Subscription servers match it in the User-Agent.
+const appName = 'FlMeow';
+
+/// File, process and service names, apart from FlMeow on main; the Helper
+/// accepts a Core socket only under a directory of this name.
+const appBinaryName = 'FlMeowPre';
 
 /// The status card's glow while su is granted stays off until the card shows
 /// something that needs root again.
 const suAccessGlowShown = false;
 
-const appHelperService = 'FlClashHelperService';
+const appHelperService = 'FlMeowPreHelperService';
 const coreManifestName = 'manifest.json';
 const browserUa =
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
-const packageName = 'com.follow.clash';
+const packageName = 'com.alumos.flmeow.pre';
 final unixSocketPath = _privateSocketPath();
-final windowsPipeName = '\\\\.\\pipe\\FlClashCore_${_randomId()}';
-const helperPort = 47890;
+final windowsPipeName = '\\\\.\\pipe\\FlMeowPreCore_${_randomId()}';
+const helperPort = 47892;
 const helperServiceKey =
     'SYSTEM\\CurrentControlSet\\Services\\$appHelperService';
 const helperPortKey = '$helperServiceKey\\Runtime';
 const helperPortValue = 'Port';
-const helperSocketPath = '/run/flclash/helper.sock';
-const helperUnitName = 'flclash-helper.service';
+const helperSocketPath = '/run/flmeow-pre/helper.sock';
+const helperUnitName = 'flmeow-pre-helper.service';
 const helperUnitPath = '/etc/systemd/system/$helperUnitName';
-const linuxUrlHandlerDesktopId = 'flclash-url-handler.desktop';
+const linuxUrlHandlerDesktopId = 'flmeow-pre-url-handler.desktop';
 const helperProtocolVersionHeader = 'x-flclash-helper-protocol';
 final helperProtocolVersion = Platform.isWindows ? '10' : '7';
 const maxTextScale = 1.4;
@@ -56,7 +59,7 @@ String _privateSocketPath() {
         ? Directory.systemTemp.path
         : runtime;
   }
-  return '$base/$appName/${_randomId()}.sock';
+  return '$base/$appBinaryName/${_randomId()}.sock';
 }
 
 String _randomId() {
@@ -141,7 +144,7 @@ const systemDnsRecordKey = 'system_dns_record';
 const bootRecordKey = 'boot_record';
 const appliedConfigMd5Key = 'applied_config_md5';
 const hostCredentialKey = 'host_credential';
-const repository = 'concord-net/FlClash';
+const repository = 'Alumos/FlMeow';
 const maxMobileWidth = 600;
 const maxLaptopWidth = 840;
 const defaultTestUrl = 'https://www.gstatic.com/generate_204';
