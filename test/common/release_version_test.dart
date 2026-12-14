@@ -69,6 +69,14 @@ void main() {
       expect(_v('v1.2.0').isPrerelease, isFalse);
     });
 
+    test('previews only a numbered rs', () {
+      expect(_v('v1.2.0-rs.1').isPreview, isTrue);
+      expect(_v('v1.2.0-rs.1+2').isPreview, isTrue);
+      for (final tag in ['v1.2.0', 'v1.2.0-pre.1', 'v1.2.0-rs', 'v1.2.0-rs.x']) {
+        expect(_v(tag).isPreview, isFalse, reason: tag);
+      }
+    });
+
     test('accepts a version without the v and rejects what is no tag', () {
       expect(_v('1.2.3').compareTo(_v('v1.2.3')), 0);
       expect(ReleaseVersion.tryParse('latest'), isNull);
@@ -87,28 +95,27 @@ void main() {
   group('releaseTagsNewestFirst', () {
     const tags = [
       'v1.2.0',
-      'v1.2.1-rs.3',
-      'v1.2.1-pre.2',
-      'v1.2.1-pre.10',
+      'v1.2.1-pre.3',
+      'v1.2.1-rs.2',
+      'v1.2.1-rs.10',
       'nightly',
-      'v1.2.1-pre.2+4',
+      'v1.2.1-rs.2+4',
     ];
 
     test('orders by version, not by listing', () {
       expect(releaseTagsNewestFirst(tags), [
-        'v1.2.1-pre.10',
-        'v1.2.1-pre.2+4',
-        'v1.2.1-pre.2',
-        'v1.2.0',
+        'v1.2.1-rs.10',
+        'v1.2.1-rs.2+4',
+        'v1.2.1-rs.2',
       ]);
     });
 
-    test('skips the -rs.N tags of the Concord preview', () {
-      expect(releaseTagsNewestFirst(['v0.9.5-rs.3', 'v0.9.6-pre.1']), [
-        'v0.9.6-pre.1',
+    test('skips the releases of FlMeow on main', () {
+      expect(releaseTagsNewestFirst(['v0.9.5-pre.3', 'v0.9.6-rs.1']), [
+        'v0.9.6-rs.1',
       ]);
-      expect(releaseTagsNewestFirst(['v0.9.5-rs.1', 'v0.9.4']), ['v0.9.4']);
-      expect(releaseTagsNewestFirst(['v1.2.0-rs.1']), isEmpty);
+      expect(releaseTagsNewestFirst(['v0.9.5-pre.1', 'v0.9.4']), isEmpty);
+      expect(releaseTagsNewestFirst(['v1.2.0-rs.x']), isEmpty);
     });
   });
 

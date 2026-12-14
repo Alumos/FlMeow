@@ -116,13 +116,13 @@ const _feed = '''
     <content type="html">&lt;h3&gt;Features&lt;/h3&gt;</content>
   </entry>
   <entry>
-    <link rel="alternate" type="text/html" href="https://github.com/owner/repo/releases/tag/v0.9.4-rs.2"/>
+    <link rel="alternate" type="text/html" href="https://github.com/owner/repo/releases/tag/v0.9.4-pre.2"/>
   </entry>
   <entry>
-    <link rel="alternate" type="text/html" href="https://github.com/owner/repo/releases/tag/v0.9.4-pre.2%2B2"/>
+    <link rel="alternate" type="text/html" href="https://github.com/owner/repo/releases/tag/v0.9.4-rs.2%2B2"/>
   </entry>
   <entry>
-    <link rel="alternate" type="text/html" href="https://github.com/owner/repo/releases/tag/v0.9.4-pre.1"/>
+    <link rel="alternate" type="text/html" href="https://github.com/owner/repo/releases/tag/v0.9.4-rs.1"/>
   </entry>
 </feed>
 ''';
@@ -263,60 +263,59 @@ void main() {
     const api = 'api.github.com/repos/$repository/releases';
     const feed = 'github.com/$repository/releases.atom';
 
-    test('stable reads only the latest release', () async {
+    test('stable reads the list too, not the latest release', () async {
       final request = requestAnswering({
-        '$api/latest': () => json({'tag_name': 'v1.2.0'}),
-        api: () => json([
-          {'tag_name': 'v1.3.0-pre.1'},
-        ]),
+        '$api/latest': () => json({'tag_name': 'v1.4.0'}),
+        api: () => json([listed('v1.3.0-rs.1'), listed('v1.4.0')]),
       });
 
-      expect(await request.newestRelease(UpdateChannel.stable), {
-        'tag_name': 'v1.2.0',
-      });
+      expect(
+        (await request.newestRelease(UpdateChannel.stable))['tag_name'],
+        'v1.3.0-rs.1',
+      );
     });
 
     test('pre takes the newest published release from the list', () async {
       final request = requestAnswering({
         api: () => json([
-          listed('v1.3.0-rs.4', body: 'rs'),
-          listed('v1.3.0-pre.9', draft: true),
-          listed('v1.3.0-pre.2', body: 'pre 2'),
-          listed('v1.3.0-pre.10', body: 'pre 10'),
+          listed('v1.3.0-pre.4', body: 'rs'),
+          listed('v1.3.0-rs.9', draft: true),
+          listed('v1.3.0-rs.2', body: 'pre 2'),
+          listed('v1.3.0-rs.10', body: 'pre 10'),
           listed('v1.2.0', body: 'stable'),
         ]),
       });
 
       final release = await request.newestRelease(UpdateChannel.pre);
 
-      expect(release['tag_name'], 'v1.3.0-pre.10');
+      expect(release['tag_name'], 'v1.3.0-rs.10');
       expect(release['body'], 'pre 10');
     });
 
-    test('pre passes over the -rs.N tags of the Concord preview', () async {
+    test('pre passes over the -pre.N tags of FlMeow on main', () async {
       final request = requestAnswering({
         api: () => json([
-          listed('v0.9.5-rs.3'),
-          listed('v0.9.6-pre.1', body: 'pre 1'),
-          listed('v0.9.5-rs.1'),
+          listed('v0.9.5-pre.3'),
+          listed('v0.9.6-rs.1', body: 'pre 1'),
+          listed('v0.9.5-pre.1'),
           listed('v0.9.5'),
         ]),
       });
 
       final release = await request.newestRelease(UpdateChannel.pre);
 
-      expect(release['tag_name'], 'v0.9.6-pre.1');
+      expect(release['tag_name'], 'v0.9.6-rs.1');
       expect(release['body'], 'pre 1');
     });
 
-    test('pre answers a stable release newer than every prerelease', () async {
+    test('pre passes over a stable release of FlMeow on main', () async {
       final request = requestAnswering({
-        api: () => json([listed('v1.3.0-pre.2'), listed('v1.3.0')]),
+        api: () => json([listed('v1.3.0-rs.2'), listed('v1.3.0')]),
       });
 
       expect(
         (await request.newestRelease(UpdateChannel.pre))['tag_name'],
-        'v1.3.0',
+        'v1.3.0-rs.2',
       );
     });
 
@@ -326,13 +325,13 @@ void main() {
         final request = Request()
           ..dio.httpClientAdapter = _PageAdapter({
             '1': () =>
-                json([for (var i = 1; i <= 100; i++) listed('v1.3.0-rs.$i')]),
-            '2': () => json([listed('v1.3.0-pre.2')]),
+                json([for (var i = 1; i <= 100; i++) listed('v1.3.0-pre.$i')]),
+            '2': () => json([listed('v1.3.0-rs.2')]),
           });
 
         expect(
           (await request.newestRelease(UpdateChannel.pre))['tag_name'],
-          'v1.3.0-pre.2',
+          'v1.3.0-rs.2',
         );
       },
     );
@@ -340,14 +339,14 @@ void main() {
     test('pre skips a release still uploading its files', () async {
       final request = requestAnswering({
         api: () => json([
-          listed('v1.3.0-pre.3', uploaded: false),
-          listed('v1.3.0-pre.2'),
+          listed('v1.3.0-rs.3', uploaded: false),
+          listed('v1.3.0-rs.2'),
         ]),
       });
 
       expect(
         (await request.newestRelease(UpdateChannel.pre))['tag_name'],
-        'v1.3.0-pre.2',
+        'v1.3.0-rs.2',
       );
     });
 
@@ -362,12 +361,12 @@ void main() {
       final request = requestAnswering({
         api: () => json({'message': 'rate limited'}, 403),
         feed: () => ResponseBody.fromString(_feed, 200),
-        published('v0.9.4-pre.2+2'): redirect,
-        published('v0.9.4-pre.1'): redirect,
+        published('v0.9.4-rs.2+2'): redirect,
+        published('v0.9.4-rs.1'): redirect,
       });
 
       expect(await request.newestRelease(UpdateChannel.pre), {
-        'tag_name': 'v0.9.4-pre.2+2',
+        'tag_name': 'v0.9.4-rs.2+2',
       });
     });
 
@@ -375,11 +374,11 @@ void main() {
       final request = requestAnswering({
         api: () => json({'message': 'rate limited'}, 403),
         feed: () => ResponseBody.fromString(_feed, 200),
-        published('v0.9.4-pre.1'): redirect,
+        published('v0.9.4-rs.1'): redirect,
       });
 
       expect(await request.newestRelease(UpdateChannel.pre), {
-        'tag_name': 'v0.9.4-pre.1',
+        'tag_name': 'v0.9.4-rs.1',
       });
     });
 
@@ -392,13 +391,13 @@ void main() {
           api: () => json([
             for (final tag in unnamed)
               {'tag_name': tag, 'draft': false, 'assets': <Object>[]},
-            listed('v1.2.0-pre.2'),
+            listed('v1.2.0-rs.2'),
           ]),
         });
 
         expect(
           (await request.newestRelease(UpdateChannel.pre))['tag_name'],
-          'v1.2.0-pre.2',
+          'v1.2.0-rs.2',
         );
       },
     );
@@ -420,14 +419,14 @@ void main() {
         final request = requestAnswering({
           api: () => json({'message': 'rate limited'}, 403),
           feed: () => ResponseBody.fromString(
-            feedOf([...unnamed, 'v1.2.0-pre.2']),
+            feedOf([...unnamed, 'v1.2.0-rs.2']),
             200,
           ),
-          published('v1.2.0-pre.2'): redirect,
+          published('v1.2.0-rs.2'): redirect,
         });
 
         expect(await request.newestRelease(UpdateChannel.pre), {
-          'tag_name': 'v1.2.0-pre.2',
+          'tag_name': 'v1.2.0-rs.2',
         });
       },
     );
@@ -438,14 +437,14 @@ void main() {
         final request = requestAnswering({
           api: () => json({'message': 'rate limited'}, 403),
           feed: () => ResponseBody.fromString(
-            feedOf([for (var n = 5; n > 0; n--) 'v1.2.0-pre.$n']),
+            feedOf([for (var n = 5; n > 0; n--) 'v1.2.0-rs.$n']),
             200,
           ),
-          published('v1.2.0-pre.1'): redirect,
+          published('v1.2.0-rs.1'): redirect,
         });
 
         expect(await request.newestRelease(UpdateChannel.pre), {
-          'tag_name': 'v1.2.0-pre.1',
+          'tag_name': 'v1.2.0-rs.1',
         });
       },
     );
@@ -466,9 +465,9 @@ void main() {
   test('releaseTagsOfFeed reads every entry and decodes the tag', () {
     expect(releaseTagsOfFeed(_feed).toList(), [
       'v0.9.3',
-      'v0.9.4-rs.2',
-      'v0.9.4-pre.2+2',
-      'v0.9.4-pre.1',
+      'v0.9.4-pre.2',
+      'v0.9.4-rs.2+2',
+      'v0.9.4-rs.1',
     ]);
   });
 

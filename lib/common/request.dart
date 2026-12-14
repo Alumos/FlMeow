@@ -118,11 +118,10 @@ class Request {
     return remote != null && remote > installed ? release : null;
   }
 
+  /// `releases/latest` may name a release of FlMeow on main, which shares the
+  /// repository, so every channel reads the list.
   Future<Map<String, dynamic>> newestRelease(UpdateChannel channel) {
-    return switch (channel) {
-      UpdateChannel.stable => latestRelease(),
-      UpdateChannel.pre => newestOfAllReleases(),
-    };
+    return newestOfAllReleases();
   }
 
   /// `releases/latest` never names a prerelease, so this reads the list. The

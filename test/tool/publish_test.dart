@@ -242,28 +242,22 @@ void main() {
     expect(jobs['upload']['needs'] as YamlList, containsAll(gated));
   });
 
-  test('a release is announced once its packages are out, and pruned last', () {
-    final steps = [
-      for (final step in releaseSteps()) (step as YamlMap)['name'] as String?,
-    ];
-    int at(String name) {
-      expect(steps, contains(name));
-      return steps.indexOf(name);
-    }
+  test('a release stays a prerelease beside main and posts nowhere else', () {
+    final steps = releaseSteps().cast<YamlMap>();
+    final release = steps.singleWhere((step) => step['name'] == 'Release');
 
-    final announced = at('Post to Telegram');
-    expect(announced, greaterThan(at('Release')));
-    expect(announced, greaterThan(at('Push to Homebrew tap')));
-    expect(announced, greaterThan(at('Push to fdroid repo')));
-    expect(at('Delete superseded prereleases'), steps.length - 1);
-  });
-
-  test('the prune fails when a page of the release list does', () {
-    final prune = releaseSteps().cast<YamlMap>().singleWhere(
-      (step) => step['name'] == 'Delete superseded prereleases',
+    expect(release['with']['prerelease'], isTrue);
+    expect(release['with']['make_latest'], isFalse);
+    expect(
+      steps.map((step) => step['name']),
+      isNot(
+        anyOf(
+          contains('Post to Telegram'),
+          contains('Push to Homebrew tap'),
+          contains('Push to fdroid repo'),
+          contains('Delete superseded prereleases'),
+        ),
+      ),
     );
-
-    expect(prune['run'], contains('gh api --paginate'));
-    expect(prune['shell'], 'bash', reason: 'GitHub adds pipefail to bash');
   });
 }

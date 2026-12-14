@@ -43,6 +43,12 @@ final class ReleaseVersion implements Comparable<ReleaseVersion> {
     _ => false,
   };
 
+  /// FlMeow Pre releases only `-rs.N`; FlMeow on main shares its repository.
+  bool get isPreview => switch (prerelease) {
+    ['rs', final number] => _numeric.hasMatch(number),
+    _ => false,
+  };
+
   @override
   int compareTo(ReleaseVersion other) {
     final core = comparePrecedence(other);
@@ -96,7 +102,7 @@ List<String> releaseTagsNewestFirst(Iterable<String> tags) {
   final versions = [
     for (final tag in tags)
       if (ReleaseVersion.tryParse(tag) case final version?
-          when version.isPublished)
+          when version.isPreview)
         (tag: tag, version: version),
   ]..sort((a, b) => b.version.compareTo(a.version));
   return [for (final entry in versions) entry.tag];

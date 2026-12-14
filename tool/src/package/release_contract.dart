@@ -91,15 +91,11 @@ List<ReleaseLookup> releaseLookups(String root, String version) {
   String read(String relative) =>
       File(p.join(root, relative)).readAsStringSync();
   return [
-    for (final name in siteAssetNames(read(siteScript), version))
-      (reader: siteScript, name: name),
     for (final name in releaseNotesAssetNames(
       read(releaseNotesTemplate),
       version,
     ))
       (reader: releaseNotesTemplate, name: name),
-    for (final name in homebrewAssetNames(read(homebrewCaskTemplate), version))
-      (reader: homebrewCaskTemplate, name: name),
     for (final name in [
       ...updaterAssetNames(version),
       releaseChecksumsName(version),

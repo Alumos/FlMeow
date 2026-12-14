@@ -203,13 +203,13 @@ hooks:
   });
 
   test('packages only a tag the release workflow publishes', () {
-    for (final tag in ['v0.9.6', 'v0.9.6-pre.1', 'v0.9.6-pre.1+2']) {
+    for (final tag in ['v0.2.0-rs.1', 'v0.2.0-rs.1+2']) {
       expect(checkReleaseTag(tag), tag);
     }
     for (final tag in [
-      'v0.9.5-rs.1',
-      'v0.9.5-rs.1+2',
-      '0.9.6',
+      'v0.9.6',
+      'v0.9.6-pre.1',
+      '0.2.0-rs.1',
       'v0.9.6+1',
       'v0.9.6-beta',
     ]) {
@@ -240,25 +240,25 @@ hooks:
 
     expect(
       names(ReleaseOs.windows, ['exe', 'zip'], arch: ReleaseArch.arm64),
-      'FlClash-0.9.4-pre.2-windows-arm64-setup.exe '
-      'FlClash-0.9.4-pre.2-windows-arm64-portable.zip',
+      'FlMeow-Pre-0.9.4-pre.2-windows-arm64-setup.exe '
+      'FlMeow-Pre-0.9.4-pre.2-windows-arm64-portable.zip',
     );
     expect(
       names(ReleaseOs.linux, ['deb', 'rpm', 'appimage']),
-      'FlClash-0.9.4-pre.2-linux-amd64.deb '
-      'FlClash-0.9.4-pre.2-linux-amd64.rpm '
-      'FlClash-0.9.4-pre.2-linux-amd64.AppImage',
+      'FlMeow-Pre-0.9.4-pre.2-linux-amd64.deb '
+      'FlMeow-Pre-0.9.4-pre.2-linux-amd64.rpm '
+      'FlMeow-Pre-0.9.4-pre.2-linux-amd64.AppImage',
     );
     expect(
       names(ReleaseOs.macos, ['dmg'], arch: ReleaseArch.arm64),
-      'FlClash-0.9.4-pre.2-macos-arm64.dmg',
+      'FlMeow-Pre-0.9.4-pre.2-macos-arm64.dmg',
     );
     expect(
       names(ReleaseOs.android, ['apk']),
-      'FlClash-0.9.4-pre.2-android-arm64.apk '
-      'FlClash-0.9.4-pre.2-android-armv7.apk '
-      'FlClash-0.9.4-pre.2-android-amd64.apk '
-      'FlClash-0.9.4-pre.2-android-universal.apk',
+      'FlMeow-Pre-0.9.4-pre.2-android-arm64.apk '
+      'FlMeow-Pre-0.9.4-pre.2-android-armv7.apk '
+      'FlMeow-Pre-0.9.4-pre.2-android-amd64.apk '
+      'FlMeow-Pre-0.9.4-pre.2-android-universal.apk',
     );
     expect(() => names(ReleaseOs.macos, ['deb']), throwsA(isA<PackageError>()));
   });
@@ -434,7 +434,7 @@ hooks:
       );
       final checksums = writeManifest(dir, [entry]);
 
-      expect(checksums, 'FlClash-0.9.4-SHA256SUMS');
+      expect(checksums, 'FlMeow-Pre-0.9.4-SHA256SUMS');
       expect(
         File(p.join(dir, checksums)).readAsStringSync(),
         '${sha256.convert(utf8.encode(entry.name))}  ${entry.name}\n',
@@ -445,7 +445,7 @@ hooks:
       expect(json['checksums'], checksums);
       expect(json['artifacts'], [
         {
-          'name': 'FlClash-0.9.4-linux-amd64.deb',
+          'name': 'FlMeow-Pre-0.9.4-linux-amd64.deb',
           'sha256': entry.sha256,
           'size': entry.name.length,
           'version': '0.9.4',
@@ -472,17 +472,17 @@ hooks:
       final checksums = await mergeManifests([linux, macos], out);
 
       expect(readManifest(out).map((entry) => entry.name), [
-        'FlClash-0.9.4-linux-amd64.deb',
-        'FlClash-0.9.4-macos-arm64.dmg',
+        'FlMeow-Pre-0.9.4-linux-amd64.deb',
+        'FlMeow-Pre-0.9.4-macos-arm64.dmg',
       ]);
       expect(
         File(
           p.join(out, checksums),
         ).readAsLinesSync().map((l) => l.split('  ').last),
-        ['FlClash-0.9.4-linux-amd64.deb', 'FlClash-0.9.4-macos-arm64.dmg'],
+        ['FlMeow-Pre-0.9.4-linux-amd64.deb', 'FlMeow-Pre-0.9.4-macos-arm64.dmg'],
       );
       expect(
-        File(p.join(out, 'FlClash-0.9.4-macos-arm64.dmg')).existsSync(),
+        File(p.join(out, 'FlMeow-Pre-0.9.4-macos-arm64.dmg')).existsSync(),
         isTrue,
       );
     });

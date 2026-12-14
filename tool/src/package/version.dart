@@ -23,8 +23,8 @@ String pubspecDescriptionOf(String root) {
 
 String checkReleaseTag(String tag) {
   if (!tag.startsWith('v') ||
-      ReleaseVersion.tryParse(tag)?.isPublished != true) {
-    throw PackageError('tag $tag is neither vX.Y.Z nor vX.Y.Z-pre.N[+M]');
+      ReleaseVersion.tryParse(tag)?.isPreview != true) {
+    throw PackageError('tag $tag is not vX.Y.Z-rs.N[+M]');
   }
   return tag;
 }

@@ -34,10 +34,7 @@ void main() {
         nameOn(Abi.windowsX64, replaceable: true),
         'FlMeow-Pre-0.9.4-windows-amd64-setup.exe',
       );
-      expect(
-        nameOn(Abi.windowsArm64, replaceable: true),
-        'FlMeow-Pre-0.9.4-windows-arm64-setup.exe',
-      );
+      expect(nameOn(Abi.windowsArm64, replaceable: true), isNull);
       expect(nameOn(Abi.windowsX64, replaceable: false), isNull);
     });
 
