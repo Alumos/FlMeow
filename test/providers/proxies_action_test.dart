@@ -21,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:riverpod/riverpod.dart';
 
+import '../helpers/preferences.dart';
 import '../helpers/test_profiles.dart';
 
 class MockCoreHandlerInterface extends Mock implements CoreHandlerInterface {}
@@ -1084,6 +1085,10 @@ void main() {
   });
 
   group('TCP delay test mode', () {
+    setUp(() async {
+      await mockPreferences();
+    });
+
     test(
       'probes tcpDelayTestUrl and caches TCP delays separately from HTTP',
       () async {
