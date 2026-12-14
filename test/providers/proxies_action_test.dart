@@ -7,6 +7,7 @@ import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/core/method.dart';
 import 'package:fl_clash/database/database.dart' as db;
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/meowx/account/account_store.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
@@ -1080,5 +1081,68 @@ void main() {
         'Auto',
       });
     });
+  });
+
+  group('TCP delay test mode', () {
+    test(
+      'probes tcpDelayTestUrl and caches TCP delays separately from HTTP',
+      () async {
+        final container = _delayContainer(buildContainer);
+        container.read(groupsProvider.notifier).value = [
+          const Group(
+            type: GroupType.Selector,
+            name: 'Proxy',
+            testUrl: 'https://group.test',
+            all: [_proxy],
+          ),
+        ];
+        container.read(delayDataSourceProvider.notifier).value = {
+          'https://group.test': {'HK-01': 320},
+        };
+        when(core.testDelay(_delayTest(tcpDelayTestUrl, 'HK-01'))).thenAnswer(
+          (_) async =>
+              const Delay(name: 'HK-01', url: tcpDelayTestUrl, value: 35),
+        );
+
+        await container
+            .read(meowSettingsProvider.notifier)
+            .update(
+              (state) => state.copyWith(delayTestMode: DelayTestMode.tcp),
+            );
+
+        expect(
+          container.read(realTestUrlProvider('https://group.test')),
+          tcpDelayTestUrl,
+        );
+        expect(
+          container.read(
+            delayProvider(proxyName: 'HK-01', testUrl: 'https://group.test'),
+          ),
+          isNull,
+        );
+
+        await actionOf(container).proxyDelayTest(_proxy, 'https://group.test');
+
+        expect(
+          container.read(
+            delayProvider(proxyName: 'HK-01', testUrl: 'https://group.test'),
+          ),
+          35,
+        );
+
+        await container
+            .read(meowSettingsProvider.notifier)
+            .update(
+              (state) => state.copyWith(delayTestMode: DelayTestMode.http),
+            );
+
+        expect(
+          container.read(
+            delayProvider(proxyName: 'HK-01', testUrl: 'https://group.test'),
+          ),
+          320,
+        );
+      },
+    );
   });
 }

@@ -311,9 +311,12 @@ void main() {
           meshNodeId: 77,
           stripSubscriptionTailscale: true,
           useMeowxUa: false,
+          delayTestMode: DelayTestMode.tcp,
         );
         final restored = MeowSettings.fromJson(settings.toJson());
         expect(restored, equals(settings));
+        final invalid = MeowSettings.fromJson(const {'delayTestMode': 'bad'});
+        expect(invalid.delayTestMode, equals(DelayTestMode.http));
         expect(restored.account.isLoggedIn, isTrue);
         expect(restored.account.copyWith(token: '').isSessionExpired, isTrue);
 
@@ -345,6 +348,9 @@ void main() {
       expect(en.isZh, isFalse);
       expect(zh.panelTitle, isNot(equals(en.panelTitle)));
       expect(zh.meshTitle, isNot(equals(en.meshTitle)));
+      expect(zh.delayTestMode, isNot(equals(en.delayTestMode)));
+      expect(zh.delayTestModeTcp, equals('TCP'));
+      expect(en.delayTestModeHttp, equals('HTTP'));
       expect(const MeowPanelEntry(), isA<MeowPanelEntry>());
       expect(const MeowMeshEntry(), isA<MeowMeshEntry>());
       expect(const MeowPanelLoginPage(), isA<MeowPanelLoginPage>());

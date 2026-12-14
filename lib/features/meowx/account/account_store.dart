@@ -13,6 +13,8 @@ const meowSettingsStorageKey = 'flmeow.meowx_settings.v1';
 
 const _listEquality = ListEquality<String>();
 
+enum DelayTestMode { http, tcp }
+
 class MeowSettings {
   const MeowSettings({
     this.account = const MeowAccount(),
@@ -25,6 +27,7 @@ class MeowSettings {
     this.meshNodeId,
     this.stripSubscriptionTailscale = false,
     this.useMeowxUa = true,
+    this.delayTestMode = DelayTestMode.http,
   });
 
   final MeowAccount account;
@@ -37,6 +40,7 @@ class MeowSettings {
   final int? meshNodeId;
   final bool stripSubscriptionTailscale;
   final bool useMeowxUa;
+  final DelayTestMode delayTestMode;
 
   MeowSettings copyWith({
     MeowAccount? account,
@@ -50,6 +54,7 @@ class MeowSettings {
     bool clearMeshNodeId = false,
     bool? stripSubscriptionTailscale,
     bool? useMeowxUa,
+    DelayTestMode? delayTestMode,
   }) {
     return MeowSettings(
       account: account ?? this.account,
@@ -63,6 +68,7 @@ class MeowSettings {
       stripSubscriptionTailscale:
           stripSubscriptionTailscale ?? this.stripSubscriptionTailscale,
       useMeowxUa: useMeowxUa ?? this.useMeowxUa,
+      delayTestMode: delayTestMode ?? this.delayTestMode,
     );
   }
 
@@ -77,12 +83,14 @@ class MeowSettings {
     'meshNodeId': meshNodeId,
     'stripSubscriptionTailscale': stripSubscriptionTailscale,
     'useMeowxUa': useMeowxUa,
+    'delayTestMode': delayTestMode.name,
   };
 
   factory MeowSettings.fromJson(Map<String, dynamic> json) {
     final rawAccount = json['account'];
     final rawSites = json['meshSites'];
     final rawNodeId = json['meshNodeId'];
+    final rawDelayTestMode = json['delayTestMode']?.toString();
     return MeowSettings(
       account: rawAccount is Map
           ? MeowAccount.fromJson(rawAccount.cast<String, dynamic>())
@@ -105,6 +113,9 @@ class MeowSettings {
       useMeowxUa: json['useMeowxUa'] is bool
           ? json['useMeowxUa'] as bool
           : true,
+      delayTestMode: rawDelayTestMode == DelayTestMode.tcp.name
+          ? DelayTestMode.tcp
+          : DelayTestMode.http,
     );
   }
 
@@ -120,7 +131,8 @@ class MeowSettings {
       other.meshAutoHostname == meshAutoHostname &&
       other.meshNodeId == meshNodeId &&
       other.stripSubscriptionTailscale == stripSubscriptionTailscale &&
-      other.useMeowxUa == useMeowxUa;
+      other.useMeowxUa == useMeowxUa &&
+      other.delayTestMode == delayTestMode;
 
   @override
   int get hashCode => Object.hash(
@@ -134,6 +146,7 @@ class MeowSettings {
     meshNodeId,
     stripSubscriptionTailscale,
     useMeowxUa,
+    delayTestMode,
   );
 }
 

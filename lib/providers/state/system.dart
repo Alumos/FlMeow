@@ -126,12 +126,10 @@ Map<String, Map<String, int>> trayDelays(Ref ref) {
   final groups = ref.watch(currentGroupsStateProvider).value;
   final allGroups = ref.watch(groupsProvider);
   final selectedMap = ref.watch(selectedMapProvider);
-  final defaultTestUrl = ref.watch(
-    patchClashConfigProvider.select((state) => state.testUrl),
-  );
+  final defaultTestUrl = ref.watch(realTestUrlProvider());
   final delays = <String, Map<String, int>>{};
   for (final group in groups) {
-    final testUrl = group.testUrl.takeFirstValid([defaultTestUrl]);
+    final testUrl = resolveDelayTestUrl(group.testUrl, defaultTestUrl);
     final groupDelays = <String, int>{};
     for (final proxy in group.all) {
       final delay = computeProxyDelayState(

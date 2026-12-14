@@ -462,5 +462,47 @@ void main() {
         ['fast'],
       );
     });
+
+    test('uses tcpDelayTestUrl over a group test url in TCP mode', () {
+      const withTestUrl = Group(
+        name: 'sel',
+        type: GroupType.Selector,
+        testUrl: 'https://group.test',
+        all: [
+          Proxy(name: 'fast', type: 'ss'),
+          Proxy(name: 'slow', type: 'ss'),
+        ],
+      );
+      expect(
+        resolveDelayTestUrl('https://group.test', tcpDelayTestUrl),
+        tcpDelayTestUrl,
+      );
+      expect(
+        resolveDelayTestUrl('https://group.test', defaultTestUrl),
+        'https://group.test',
+      );
+      expect(
+        hide(
+          groups: [withTestUrl],
+          defaultTestUrl: tcpDelayTestUrl,
+          delayMap: {
+            'https://group.test': {'fast': -1},
+            tcpDelayTestUrl: {'fast': 25, 'slow': -1},
+          },
+        ).single.all.map((proxy) => proxy.name),
+        ['fast'],
+      );
+      final sorted = computeSort(
+        groups: [withTestUrl],
+        sortType: ProxiesSortType.delay,
+        delayMap: {
+          'https://group.test': {'fast': 500, 'slow': 100},
+          tcpDelayTestUrl: {'fast': 20, 'slow': 80},
+        },
+        selectedMap: {},
+        defaultTestUrl: tcpDelayTestUrl,
+      );
+      expect(sorted.single.all.map((proxy) => proxy.name), ['fast', 'slow']);
+    });
   });
 }

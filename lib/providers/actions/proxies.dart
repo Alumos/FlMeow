@@ -49,6 +49,19 @@ class ProxiesAction extends _$ProxiesAction {
         cancelDelayTests();
       }
     });
+    ref.listen(meowSettingsProvider.select((state) => state.delayTestMode), (
+      prev,
+      next,
+    ) {
+      if (prev != null && prev != next) {
+        ref.read(sortNumProvider.notifier).add();
+        if (ref.read(groupsProvider).isNotEmpty &&
+            ref.read(proxiesStyleSettingProvider).sortType ==
+                ProxiesSortType.delay) {
+          updateGroupsDebounce();
+        }
+      }
+    });
   }
 
   void cancelDelayTests() {
@@ -120,9 +133,7 @@ class ProxiesAction extends _$ProxiesAction {
             proxiesStyleSettingProvider.select((state) => state.sortType),
           );
           final delayMap = ref.read(delayDataSourceProvider);
-          final testUrl = ref.read(
-            patchClashConfigProvider.select((state) => state.testUrl),
-          );
+          final testUrl = ref.read(realTestUrlProvider());
           final selectedMap = ref.read(
             currentProfileProvider.select((state) => state?.selectedMap ?? {}),
           );
@@ -374,7 +385,10 @@ class ProxiesAction extends _$ProxiesAction {
         if (state.proxyName.isEmpty) {
           continue;
         }
-        final currentTestUrl = state.testUrl.takeFirstValid([fallbackTestUrl]);
+        final currentTestUrl = resolveDelayTestUrl(
+          state.testUrl,
+          fallbackTestUrl,
+        );
         final key = delayTestKey(currentTestUrl, state.proxyName);
         if (!seen.add(key)) {
           continue;

@@ -127,6 +127,10 @@ class MeowStrings {
       : 'Remove this device from the panel and disable MeowNest?';
   String get leftMeshBanner => isZh ? '已退出喵窝' : 'Left MeowNest';
 
+  String get delayTestMode => isZh ? '测速方式' : 'Delay test mode';
+  String get delayTestModeHttp => 'HTTP';
+  String get delayTestModeTcp => 'TCP';
+
   String trafficSummary(String used, String total) => '$used / $total';
   String expiresOn(String date) => isZh ? '到期：$date' : 'Expires: $date';
 }

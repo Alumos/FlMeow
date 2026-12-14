@@ -138,6 +138,7 @@ const repository = 'Alumos/FlMeow';
 const maxMobileWidth = 600;
 const maxLaptopWidth = 840;
 const defaultTestUrl = 'https://www.gstatic.com/generate_204';
+const tcpDelayTestUrl = 'tcp://';
 
 const shareLinkSchemes = {
   'hysteria',

@@ -2,11 +2,15 @@ package core
 
 import (
 	"context"
+	"math"
+	"net"
 	"slices"
+	"strconv"
 	"sync/atomic"
 	"time"
 
 	"github.com/metacubex/mihomo/common/utils"
+	"github.com/metacubex/mihomo/component/dialer"
 	"github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/tunnel"
 )
@@ -14,6 +18,7 @@ import (
 const (
 	delayTestConcurrency    = 50
 	defaultTestURL          = "https://www.gstatic.com/generate_204"
+	tcpTestURL              = "tcp://"
 	defaultDelayTestTimeout = 5 * time.Second
 )
 
@@ -23,6 +28,9 @@ var (
 
 	testURL                 atomic.Pointer[string]
 	missingDelayTestProxyAt atomic.Int64
+	dialTCP                 = func(ctx context.Context, addr string, opts ...dialer.Option) (net.Conn, error) {
+		return dialer.DialContext(ctx, "tcp", addr, opts...)
+	}
 )
 
 func setTestURL(url string) {
@@ -96,12 +104,103 @@ func handleTestDelay(params *TestDelayParams) *Delay {
 
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	delay, err := proxy.URLTest(ctx, url, anyDelayTestStatus)
+	var (
+		delay uint16
+		err   error
+	)
+	if url == tcpTestURL {
+		delay, err = testTCPDelay(ctx, proxy)
+	} else {
+		delay, err = proxy.URLTest(ctx, url, anyDelayTestStatus)
+	}
 	if err != nil {
 		delay = 0
 	}
 	result.Value = delayValue(delay, ctx.Err() != nil)
 	return result
+}
+
+func testTCPDelay(ctx context.Context, proxy constant.Proxy) (uint16, error) {
+	target := unwrapDelayProxy(proxy)
+	addr, opts, ok := tcpPingTarget(target)
+	if !ok {
+		return proxy.URLTest(ctx, currentTestURL(), anyDelayTestStatus)
+	}
+	start := time.Now()
+	conn, err := dialTCP(ctx, addr, opts...)
+	if err != nil {
+		return 0, err
+	}
+	_ = conn.Close()
+	elapsed := time.Since(start) / time.Millisecond
+	if elapsed <= 0 {
+		return 1, nil
+	}
+	if elapsed > math.MaxUint16 {
+		return math.MaxUint16, nil
+	}
+	return uint16(elapsed), nil
+}
+
+func unwrapDelayProxy(proxy constant.Proxy) constant.Proxy {
+	current := proxy
+	for range 16 {
+		if current == nil || !isProxyGroupType(current.Type()) {
+			return current
+		}
+		current = current.Unwrap(nil, false)
+	}
+	return nil
+}
+
+func tcpPingTarget(proxy constant.Proxy) (string, []dialer.Option, bool) {
+	if proxy == nil || !supportsTCPPing(proxy.Type()) {
+		return "", nil, false
+	}
+	info := proxy.ProxyInfo()
+	if info.DialerProxy != "" {
+		return "", nil, false
+	}
+	addr := proxy.Addr()
+	host, portStr, err := net.SplitHostPort(addr)
+	if err != nil || host == "" {
+		return "", nil, false
+	}
+	port, err := strconv.Atoi(portStr)
+	if err != nil || port < 1 || port > 65535 {
+		return "", nil, false
+	}
+	opts := make([]dialer.Option, 0, 2)
+	if info.Interface != "" {
+		opts = append(opts, dialer.WithInterface(info.Interface))
+	}
+	if info.RoutingMark != 0 {
+		opts = append(opts, dialer.WithRoutingMark(info.RoutingMark))
+	}
+	return addr, opts, true
+}
+
+func supportsTCPPing(adapterType constant.AdapterType) bool {
+	switch adapterType {
+	case constant.Shadowsocks,
+		constant.ShadowsocksR,
+		constant.Snell,
+		constant.Socks5,
+		constant.Http,
+		constant.Vmess,
+		constant.Vless,
+		constant.Trojan,
+		constant.Ssh,
+		constant.Mieru,
+		constant.AnyTLS,
+		constant.Sudoku,
+		constant.TrustTunnel,
+		constant.GostRelay,
+		constant.Miu:
+		return true
+	default:
+		return false
+	}
 }
 
 type testTimeoutProvider interface {

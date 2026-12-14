@@ -184,6 +184,12 @@ bool currentGroupDelayTesting(Ref ref) {
 
 @riverpod
 String realTestUrl(Ref ref, [String? testUrl]) {
+  final delayTestMode = ref.watch(
+    meowSettingsProvider.select((state) => state.delayTestMode),
+  );
+  if (delayTestMode == DelayTestMode.tcp) {
+    return tcpDelayTestUrl;
+  }
   final currentTestUrl = ref.watch(
     patchClashConfigProvider.select((state) => state.testUrl),
   );
@@ -194,7 +200,10 @@ String realTestUrl(Ref ref, [String? testUrl]) {
 int? delay(Ref ref, {required String proxyName, String? testUrl}) {
   final currentTestUrl = ref.watch(realTestUrlProvider(testUrl));
   final proxyState = ref.watch(realSelectedProxyStateProvider(proxyName));
-  final effectiveTestUrl = proxyState.testUrl.takeFirstValid([currentTestUrl]);
+  final effectiveTestUrl = resolveDelayTestUrl(
+    proxyState.testUrl,
+    currentTestUrl,
+  );
   final effectiveProxyName = proxyState.proxyName;
   return ref.watch(
     delayDataSourceProvider.select(
@@ -211,7 +220,10 @@ DelayTestPhase? delayTestPhase(
 }) {
   final currentTestUrl = ref.watch(realTestUrlProvider(testUrl));
   final proxyState = ref.watch(realSelectedProxyStateProvider(proxyName));
-  final effectiveTestUrl = proxyState.testUrl.takeFirstValid([currentTestUrl]);
+  final effectiveTestUrl = resolveDelayTestUrl(
+    proxyState.testUrl,
+    currentTestUrl,
+  );
   final key = delayTestKey(effectiveTestUrl, proxyState.proxyName);
   return ref.watch(pendingDelayTestsProvider.select((state) => state[key]));
 }
