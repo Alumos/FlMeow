@@ -80,13 +80,13 @@ class AboutView extends ConsumerWidget {
           label: 'github.com/chen08209/prism_ui',
         ),
         _buildLinkItem(
-          leading: buildLeading(AppGlyphs.code),
+          leading: buildLeading(AppGlyphs.info),
           title: 'FlClash',
           url: 'https://github.com/chen08209/FlClash',
           label: 'github.com/chen08209/FlClash',
         ),
         _buildLinkItem(
-          leading: buildLeading(AppGlyphs.code),
+          leading: buildLeading(AppGlyphs.connections),
           title: 'meowx-core',
           url: 'https://github.com/mmwx-group/meowx-core',
           label: 'github.com/mmwx-group/meowx-core',
