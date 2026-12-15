@@ -34,7 +34,9 @@ const _previewRevealAwaitingFirstFrame = Interval(
 );
 
 class ScanPage extends ConsumerStatefulWidget {
-  const ScanPage({super.key});
+  const ScanPage({super.key, this.meowLogin = false});
+
+  final bool meowLogin;
 
   @override
   ConsumerState<ScanPage> createState() => _ScanPageState();
@@ -157,9 +159,10 @@ class _ScanPageState extends ConsumerState<ScanPage>
     if (_leaving || !mounted || capture.barcodes.isEmpty) {
       return;
     }
-    final url = profileUrlFromQrCodes(
-      capture.barcodes.map((barcode) => barcode.rawValue),
-    );
+    final raw = capture.barcodes.map((barcode) => barcode.rawValue);
+    final url = widget.meowLogin
+        ? meowLoginUriFromQrCodes(raw)
+        : profileUrlFromQrCodes(raw);
     if (url == null) {
       _showInvalidHint();
       return;
@@ -201,7 +204,11 @@ class _ScanPageState extends ConsumerState<ScanPage>
     _picking = true;
     final String? url;
     try {
-      url = await globalState.safeRun<String?>(picker.pickerConfigQRCode);
+      url = await globalState.safeRun<String?>(
+        widget.meowLogin
+            ? picker.pickerMeowLoginQRCode
+            : picker.pickerConfigQRCode,
+      );
     } finally {
       _picking = false;
     }

@@ -234,4 +234,37 @@ void main() {
       );
     });
   });
+
+  group('miaomiaowu login links', () {
+    test('routes miaomiaowu://login links to onMeowLogin callback', () async {
+      final logins = <MeowLoginLink>[];
+      await linkManager.initAppLinksListen(
+        received.add,
+        onMeowLogin: logins.add,
+      );
+
+      await emit(
+        'miaomiaowu://login?host=https%3A%2F%2Fpanel.example.com&code=one-time-123',
+      );
+      await emit('miaomiaowu://login?host=panel.example.com');
+      await emit('miaomiaowu://other?host=panel.example.com&code=abc');
+
+      expect(received, isEmpty);
+      expect(logins, [
+        (host: 'https://panel.example.com', code: 'one-time-123'),
+      ]);
+    });
+
+    test('extracts valid login QR codes and rejects control characters', () {
+      expect(
+        meowLoginUriFromQrCodes([
+          null,
+          'https://example.com/sub',
+          'miaomiaowu://login?host=panel.example.com&code=abc\x07',
+          'miaomiaowu://login?host=panel.example.com&code=valid42',
+        ]),
+        'miaomiaowu://login?host=panel.example.com&code=valid42',
+      );
+    });
+  });
 }

@@ -253,4 +253,47 @@ void main() {
       );
     });
   });
+
+  group('MeowCrypto WS frames', () {
+    test('encodes counter nonce and roundtrips frames in order', () async {
+      final serverKeyPair = await MeowCrypto.newEphemeral();
+      final serverPub = (await serverKeyPair.extractPublicKey()).bytes;
+      final ephemeral = await MeowCrypto.newEphemeral();
+      final keys = await MeowCrypto.wsKeys(
+        ephemeral: ephemeral,
+        masterPub: serverPub,
+      );
+
+      final nonce = MeowCrypto.wsCounterNonce(0x0102030405);
+      expect(nonce.sublist(0, 4), equals([0, 0, 0, 0]));
+      expect(nonce.sublist(4), equals([0, 0, 0, 1, 2, 3, 4, 5]));
+
+      final plain = utf8.encode('{"type":"subscription_changed","rev":"r1"}');
+      final frame = await MeowCrypto.sealWsFrame(
+        plain,
+        key: keys.c2s,
+        counter: 7,
+      );
+      expect(frame.length, equals(8 + plain.length + 16));
+
+      final opened = await MeowCrypto.openWsFrame(
+        frame,
+        key: keys.c2s,
+        expectedCounter: 7,
+      );
+      expect(opened.counter, equals(7));
+      expect(opened.plain, equals(plain));
+
+      await expectLater(
+        () => MeowCrypto.openWsFrame(frame, key: keys.c2s, expectedCounter: 8),
+        throwsFormatException,
+      );
+
+      frame[frame.length - 1] ^= 0xff;
+      await expectLater(
+        () => MeowCrypto.openWsFrame(frame, key: keys.c2s),
+        throwsA(isA<SecretBoxAuthenticationError>()),
+      );
+    });
+  });
 }

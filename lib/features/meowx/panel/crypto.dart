@@ -74,6 +74,70 @@ class MeowCrypto {
     return (c2s: keys[0], s2c: keys[1]);
   }
 
+  static Future<({SecretKey c2s, SecretKey s2c})> wsKeys({
+    required SimpleKeyPair ephemeral,
+    required List<int> masterPub,
+  }) async {
+    final keys = await deriveKeys(
+      ephemeral: ephemeral,
+      masterPub: masterPub,
+      infos: const [wsC2S, wsS2C],
+    );
+    return (c2s: keys[0], s2c: keys[1]);
+  }
+
+  static Uint8List wsCounterNonce(int counter) {
+    final nonce = Uint8List(12);
+    final view = ByteData.sublistView(nonce);
+    view.setUint32(4, (counter >> 32) & 0xffffffff, Endian.big);
+    view.setUint32(8, counter & 0xffffffff, Endian.big);
+    return nonce;
+  }
+
+  static Future<Uint8List> sealWsFrame(
+    List<int> plain, {
+    required SecretKey key,
+    required int counter,
+  }) async {
+    final nonce = wsCounterNonce(counter);
+    final box = await _aead.encrypt(plain, secretKey: key, nonce: nonce);
+    final out = Uint8List(8 + box.cipherText.length + box.mac.bytes.length);
+    out.setRange(0, 8, nonce, 4);
+    out.setRange(8, 8 + box.cipherText.length, box.cipherText);
+    out.setRange(8 + box.cipherText.length, out.length, box.mac.bytes);
+    return out;
+  }
+
+  static Future<({int counter, Uint8List plain})> openWsFrame(
+    List<int> frame, {
+    required SecretKey key,
+    int? expectedCounter,
+  }) async {
+    if (frame.length < 8 + 16) {
+      throw const FormatException('WS frame too short');
+    }
+    final bytes = frame is Uint8List ? frame : Uint8List.fromList(frame);
+    final view = ByteData.sublistView(bytes);
+    final hi = view.getUint32(0, Endian.big);
+    final lo = view.getUint32(4, Endian.big);
+    final counter = (hi << 32) | lo;
+    if (expectedCounter != null && counter != expectedCounter) {
+      throw FormatException(
+        'WS counter mismatch: $counter != $expectedCounter',
+      );
+    }
+    final nonce = Uint8List(12);
+    nonce.setRange(4, 12, bytes, 0);
+    final cipherEnd = bytes.length - 16;
+    final box = SecretBox(
+      bytes.sublist(8, cipherEnd),
+      nonce: nonce,
+      mac: Mac(bytes.sublist(cipherEnd)),
+    );
+    final plain = Uint8List.fromList(await _aead.decrypt(box, secretKey: key));
+    return (counter: counter, plain: plain);
+  }
+
   static Future<Uint8List> seal(
     List<int> plain, {
     required SecretKey key,

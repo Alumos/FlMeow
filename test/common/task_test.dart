@@ -853,6 +853,43 @@ void main() {
       );
       expect(ignored({}), 0);
     });
+
+    test('strips tailscale proxies and rewrites their rules to DIRECT', () {
+      final sanitized = sanitizeSubscriptionConfig({
+        'proxies': [
+          {'name': 'kept', 'type': 'direct'},
+          {'name': '喵窝', 'type': 'tailscale'},
+        ],
+        'proxy-groups': [
+          {
+            'name': 'Proxy',
+            'type': 'select',
+            'proxies': ['kept', '喵窝'],
+          },
+        ],
+        'rules': [
+          'IP-CIDR,100.64.0.0/10,喵窝,no-resolve',
+          'DOMAIN-SUFFIX,meowx.internal,喵窝',
+          'MATCH,Proxy',
+        ],
+      }, trustInbounds: true);
+
+      expect(sanitized.config['proxies'], [
+        {'name': 'kept', 'type': 'direct'},
+      ]);
+      expect(sanitized.config['proxy-groups'], [
+        {
+          'name': 'Proxy',
+          'type': 'select',
+          'proxies': ['kept'],
+        },
+      ]);
+      expect(sanitized.config['rules'], [
+        'IP-CIDR,100.64.0.0/10,DIRECT,no-resolve',
+        'DOMAIN-SUFFIX,meowx.internal,DIRECT',
+        'MATCH,Proxy',
+      ]);
+    });
   });
 
   group('makeRealProfileTask interface-name mode', () {

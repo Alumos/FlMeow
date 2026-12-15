@@ -31,6 +31,15 @@ class MeowStrings {
   String get password => isZh ? '密码' : 'Password';
   String get passwordHint => isZh ? '输入密码' : 'Enter password';
   String get signIn => isZh ? '登录' : 'Sign in';
+  String get scanQrSignIn => isZh ? '扫码登录' : 'Scan QR to sign in';
+  String get loginLinkSignIn => isZh ? '使用登录链接' : 'Sign in with login link';
+  String get loginLinkTitle => isZh ? '输入登录链接' : 'Enter login link';
+  String get invalidLoginQr =>
+      isZh ? '不是有效的妙妙屋X 登录二维码或链接' : 'Invalid MeowX login QR code or link';
+  String get confirmQrLoginTitle => isZh ? '确认登录主控' : 'Confirm Panel Sign-In';
+  String confirmQrLoginMessage(String host) => isZh
+      ? '是否使用此一次性登录码登录主控「$host」？'
+      : 'Sign in to panel "$host" with this code?';
   String get signOut => isZh ? '退出登录' : 'Sign out';
   String get signOutConfirm => isZh
       ? '退出登录将删除从本主控导入的本地订阅并关闭喵窝，确定继续吗？'

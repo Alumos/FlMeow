@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/features/form/form.dart';
+import 'package:fl_clash/pages/scan.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -132,6 +133,79 @@ class _MeowPanelLoginFormState extends ConsumerState<MeowPanelLoginForm> {
     return error.toString();
   }
 
+  Future<void> _submitQrUri(String raw) async {
+    final s = MeowStrings.of(context);
+    final link = parseMeowLoginString(raw);
+    if (link == null) {
+      setState(() => _error = s.invalidLoginQr);
+      return;
+    }
+    setState(() => _error = null);
+    try {
+      final result = await ref
+          .read(meowAccountProvider.notifier)
+          .loginWithQr(host: link.host, code: link.code);
+      if (!mounted) {
+        return;
+      }
+      if (result is LoginSuccess) {
+        _passwordController.clear();
+        dialogs.showBanner(s.signedInBanner, level: BannerLevel.success);
+        widget.onSignedIn?.call();
+      }
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _error = _errorMessage(error));
+    }
+  }
+
+  Future<void> _scanQrLogin() async {
+    final uri = await BaseNavigator.push<String>(
+      context,
+      const ScanPage(meowLogin: true),
+    );
+    if (!mounted || uri == null || uri.isEmpty) {
+      return;
+    }
+    await _submitQrUri(uri);
+  }
+
+  Future<void> _pasteLoginLink() async {
+    final s = MeowStrings.of(context);
+    final raw = await dialogs.showUrlInput(
+      title: s.loginLinkTitle,
+      accepts: (value) => parseMeowLoginString(value) != null,
+    );
+    if (!mounted || raw == null || raw.isEmpty) {
+      return;
+    }
+    await _submitQrUri(raw);
+  }
+
+  Widget _buildQrActions(MeowStrings s, bool busy) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        alignment: WrapAlignment.center,
+        children: [
+          if (system.isAndroid)
+            TonalButton(
+              label: s.scanQrSignIn,
+              onPressed: busy ? null : () => unawaited(_scanQrLogin()),
+            ),
+          TonalButton(
+            label: s.loginLinkSignIn,
+            onPressed: busy ? null : () => unawaited(_pasteLoginLink()),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildTwoFactorSection(MeowStrings s, bool busy) {
     return generateSection(
       title: s.twoFactorTitle,
@@ -252,6 +326,7 @@ class _MeowPanelLoginFormState extends ConsumerState<MeowPanelLoginForm> {
                 : Text(needs2fa ? s.verify : s.signIn),
           ),
         ),
+        if (!needs2fa) _buildQrActions(s, busy),
       ],
     );
   }

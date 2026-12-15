@@ -188,6 +188,68 @@ void _disableSystemEffects(Map config) {
   }
 }
 
+void _stripTailscaleProxies(Map<String, dynamic> config) {
+  final proxies = config['proxies'];
+  if (proxies is! List) {
+    return;
+  }
+  final removed = <String>{};
+  final kept = <dynamic>[];
+  for (final proxy in proxies) {
+    if (proxy is Map &&
+        proxy['type']?.toString().toLowerCase() == 'tailscale') {
+      final name = proxy['name']?.toString();
+      if (name != null && name.isNotEmpty) {
+        removed.add(name);
+      }
+      continue;
+    }
+    kept.add(proxy);
+  }
+  if (removed.isEmpty && kept.length == proxies.length) {
+    return;
+  }
+  config['proxies'] = kept;
+  final groups = config['proxy-groups'];
+  if (groups is List && removed.isNotEmpty) {
+    config['proxy-groups'] = [
+      for (final group in groups)
+        if (group is Map && group['proxies'] is List)
+          {
+            ...Map<String, dynamic>.from(group),
+            'proxies': [
+              for (final member in group['proxies'] as List)
+                if (!removed.contains(member?.toString())) member,
+            ],
+          }
+        else
+          group,
+    ];
+  }
+  final rules = config['rules'];
+  if (rules is List && removed.isNotEmpty) {
+    config['rules'] = [
+      for (final rule in rules)
+        if (rule is String) _rewriteRuleTarget(rule, removed) else rule,
+    ];
+  }
+}
+
+String _rewriteRuleTarget(String rule, Set<String> removed) {
+  final parts = rule.split(',');
+  final targetIdx = parts.length < 2
+      ? null
+      : (parts.first.trim().toUpperCase() == 'MATCH'
+            ? 1
+            : (parts.length >= 3 ? 2 : null));
+  if (targetIdx == null || !removed.contains(parts[targetIdx].trim())) {
+    return rule;
+  }
+  final updated = List<String>.of(parts);
+  updated[targetIdx] = 'DIRECT';
+  return updated.join(',');
+}
+
 ({Map<String, dynamic> config, int ignoredInbounds}) sanitizeSubscriptionConfig(
   Map<String, dynamic> rawConfig, {
   required bool trustInbounds,
@@ -195,6 +257,7 @@ void _disableSystemEffects(Map config) {
   final sanitized = Map<String, dynamic>.from(rawConfig);
   final ignoredInbounds = trustInbounds ? 0 : _disableInbounds(sanitized);
   _disableSystemEffects(sanitized);
+  _stripTailscaleProxies(sanitized);
   final tls = sanitized['tls'];
   if (tls is Map) {
     final nextTls = Map<String, dynamic>.from(tls)

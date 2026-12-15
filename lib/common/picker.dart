@@ -45,7 +45,14 @@ class Picker {
     return uri;
   }
 
-  Future<String?> pickerConfigQRCode() async {
+  Future<String?> pickerConfigQRCode() => _pickQrCode(profileUrlFromQrCodes);
+
+  Future<String?> pickerMeowLoginQRCode() =>
+      _pickQrCode(meowLoginUriFromQrCodes);
+
+  Future<String?> _pickQrCode(
+    String? Function(Iterable<String?> values) extract,
+  ) async {
     final xFile = await ImagePicker().pickImage(source: ImageSource.gallery);
     if (xFile == null) {
       return null;
@@ -56,13 +63,13 @@ class Picker {
       xFile.path,
       formats: const [BarcodeFormat.qrCode],
     );
-    final url = profileUrlFromQrCodes(
+    final result = extract(
       capture?.barcodes.map((barcode) => barcode.rawValue) ?? const [],
     );
-    if (url == null) {
+    if (result == null) {
       throw MessageException(currentAppLocalizations.pleaseUploadValidQrcode);
     }
-    return url;
+    return result;
   }
 }
 

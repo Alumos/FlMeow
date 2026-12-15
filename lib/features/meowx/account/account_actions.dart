@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../panel/client.dart';
 import '../panel/models.dart';
+import '../panel/ws_client.dart';
 import 'account_store.dart';
 
 class MeowAccountState {
@@ -37,6 +38,8 @@ class MeowAccountState {
 }
 
 class MeowAccountController extends Notifier<MeowAccountState> {
+  bool _syncingPush = false;
+
   @override
   MeowAccountState build() => const MeowAccountState();
 
@@ -110,6 +113,26 @@ class MeowAccountController extends Notifier<MeowAccountState> {
               recoveryCode: code,
             )
           : await client.login2fa(twoFactorToken: twoFactorToken, code: code);
+      if (result is LoginSuccess) {
+        await _storeLogin(client.base, result);
+        unawaited(refreshSubscriptions());
+      }
+      return result;
+    } finally {
+      if (ref.mounted) {
+        state = state.copyWith(busy: false);
+      }
+    }
+  }
+
+  Future<LoginResult> loginWithQr({
+    required String host,
+    required String code,
+  }) async {
+    state = state.copyWith(busy: true);
+    try {
+      final client = _client(host);
+      final result = await client.loginQr(code);
       if (result is LoginSuccess) {
         await _storeLogin(client.base, result);
         unawaited(refreshSubscriptions());
@@ -273,9 +296,72 @@ class MeowAccountController extends Notifier<MeowAccountState> {
       }
     }
   }
+
+  Future<void> syncSubscriptionsFromPush() async {
+    if (_syncingPush || _account.token.isEmpty) {
+      return;
+    }
+    _syncingPush = true;
+    try {
+      await refreshSubscriptions();
+      final panelHost = Uri.tryParse(_account.host)?.host.toLowerCase() ?? '';
+      if (panelHost.isEmpty || !ref.mounted) {
+        return;
+      }
+      final owned = ref
+          .read(profilesProvider)
+          .where(
+            (p) =>
+                p.url.isNotEmpty &&
+                Uri.tryParse(p.url)?.host.toLowerCase() == panelHost,
+          )
+          .toList();
+      final actions = ref.read(profilesActionProvider.notifier);
+      for (final profile in owned) {
+        if (!ref.mounted) {
+          break;
+        }
+        try {
+          await actions.updateProfile(profile);
+        } catch (error) {
+          commonPrint.log(
+            'MeowX push profile refresh failed (${profile.label}): $error',
+          );
+        }
+      }
+    } finally {
+      _syncingPush = false;
+    }
+  }
 }
 
 final meowAccountProvider =
     NotifierProvider<MeowAccountController, MeowAccountState>(
       MeowAccountController.new,
     );
+
+final meowWsSyncProvider = Provider<void>((ref) {
+  final account = ref.watch(
+    meowSettingsProvider.select(
+      (s) => (host: s.account.host, token: s.account.token),
+    ),
+  );
+  if (account.host.isEmpty || account.token.isEmpty) {
+    return;
+  }
+  final client = ref.read(panelClientProvider) ?? PanelClient(account.host);
+  final ws = PanelWsClient(
+    client: client,
+    token: account.token,
+    onSubscriptionChanged: (_) {
+      unawaited(
+        ref.read(meowAccountProvider.notifier).syncSubscriptionsFromPush(),
+      );
+    },
+    onSessionExpired: () {
+      unawaited(ref.read(meowAccountProvider.notifier).sessionExpired());
+    },
+  );
+  ws.start();
+  ref.onDispose(ws.dispose);
+});

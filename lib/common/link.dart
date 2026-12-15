@@ -32,6 +32,43 @@ String? profileUrlFromQrCodes(Iterable<String?> values) {
 
 final _linkControlChars = RegExp(r'[\x00-\x1F\x7F\u202A-\u202E\u2066-\u2069]');
 
+typedef MeowLoginLink = ({String host, String code});
+
+MeowLoginLink? parseMeowLoginUri(Uri uri) {
+  if (uri.scheme != 'miaomiaowu' || uri.host != 'login') {
+    return null;
+  }
+  final host = uri.queryParameters['host']?.trim();
+  final code = uri.queryParameters['code']?.trim();
+  if (host == null ||
+      host.isEmpty ||
+      code == null ||
+      code.isEmpty ||
+      _linkControlChars.hasMatch(host) ||
+      _linkControlChars.hasMatch(code)) {
+    return null;
+  }
+  return (host: host, code: code);
+}
+
+MeowLoginLink? parseMeowLoginString(String raw) {
+  final uri = Uri.tryParse(raw.trim());
+  return uri == null ? null : parseMeowLoginUri(uri);
+}
+
+String? meowLoginUriFromQrCodes(Iterable<String?> values) {
+  for (final value in values) {
+    final text = value?.trim();
+    if (text == null || text.isEmpty) {
+      continue;
+    }
+    if (parseMeowLoginString(text) != null) {
+      return text;
+    }
+  }
+  return null;
+}
+
 String? _installConfigUrl(Uri uri) {
   if (uri.host != 'install-config') {
     return null;
@@ -90,15 +127,25 @@ class LinkManager {
       Platform.isAndroid ? androidLinks() : desktopLinks();
 
   Future<void> initAppLinksListen(
-    Function(String url) installConfigCallBack,
-  ) async {
+    Function(String url) installConfigCallBack, {
+    Function(MeowLoginLink link)? onMeowLogin,
+  }) async {
     destroy();
     subscription = uriLinkStream().listen((uri) {
-      _handle(uri, installConfigCallBack);
+      _handle(uri, installConfigCallBack, onMeowLogin: onMeowLogin);
     });
   }
 
-  void _handle(Uri uri, Function(String url) installConfigCallBack) {
+  void _handle(
+    Uri uri,
+    Function(String url) installConfigCallBack, {
+    Function(MeowLoginLink link)? onMeowLogin,
+  }) {
+    final meowLogin = parseMeowLoginUri(uri);
+    if (meowLogin != null) {
+      onMeowLogin?.call(meowLogin);
+      return;
+    }
     if (!protocolSchemes.contains(uri.scheme)) {
       return;
     }

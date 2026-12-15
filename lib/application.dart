@@ -5,6 +5,10 @@ import 'package:fl_clash/bootstrap.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/window.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/meowx/account/account_actions.dart';
+import 'package:fl_clash/features/meowx/panel/client.dart';
+import 'package:fl_clash/features/meowx/panel/models.dart';
+import 'package:fl_clash/features/meowx/strings.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/manager/hotkey_manager.dart';
 import 'package:fl_clash/manager/manager.dart';
@@ -113,7 +117,36 @@ class ApplicationState extends ConsumerState<Application> {
       unawaited(
         ref.read(profilesActionProvider.notifier).addProfileFromLink(url),
       );
-    });
+    }, onMeowLogin: _handleMeowLoginLink);
+  }
+
+  Future<void> _handleMeowLoginLink(MeowLoginLink link) async {
+    unawaited(window?.show());
+    final ctx = globalState.navigatorKey.currentContext;
+    if (ctx == null || !ctx.mounted) {
+      return;
+    }
+    final s = MeowStrings.of(ctx);
+    final normalizedHost = PanelClient.normalizeBase(link.host);
+    final ok = await dialogs.showMessage(
+      title: s.confirmQrLoginTitle,
+      message: TextSpan(text: s.confirmQrLoginMessage(normalizedHost)),
+      confirmText: s.signIn,
+      cancelText: s.cancel,
+    );
+    if (ok != true || !mounted) {
+      return;
+    }
+    try {
+      final result = await ref
+          .read(meowAccountProvider.notifier)
+          .loginWithQr(host: normalizedHost, code: link.code);
+      if (result is LoginSuccess) {
+        dialogs.showBanner(s.signedInBanner, level: BannerLevel.success);
+      }
+    } catch (error) {
+      dialogs.showBanner(error.toString(), level: BannerLevel.error);
+    }
   }
 
   void _autoUpdateProfilesTask() {
@@ -150,6 +183,7 @@ class ApplicationState extends ConsumerState<Application> {
   Widget build(context) {
     return Consumer(
       builder: (_, ref, child) {
+        ref.watch(meowWsSyncProvider);
         final locale = ref.watch(
           appSettingProvider.select((state) => state.locale),
         );
