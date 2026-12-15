@@ -113,5 +113,11 @@ void main() {
       _read('android/app/build.gradle.kts'),
       contains('applicationId = "$packageName"'),
     );
+    expect(
+      _read(
+        'android/common/src/main/java/com/follow/clash/common/Components.kt',
+      ),
+      contains('const val CHANNEL_PREFIX = "$packageName"'),
+    );
   });
 }

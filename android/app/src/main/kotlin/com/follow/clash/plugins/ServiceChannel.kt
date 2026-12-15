@@ -205,6 +205,6 @@ internal class ServiceChannel(
     }
 
     companion object {
-        val NAME = "${Components.PACKAGE_NAME}/service"
+        val NAME = "${Components.CHANNEL_PREFIX}/service"
     }
 }

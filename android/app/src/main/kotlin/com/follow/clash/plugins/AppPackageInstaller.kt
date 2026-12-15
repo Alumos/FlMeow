@@ -147,7 +147,7 @@ internal class AppPackageInstaller(
     }
 
     internal companion object {
-        const val INSTALL_STATUS_ACTION = "${Components.PACKAGE_NAME}.action.INSTALL_STATUS"
+        const val INSTALL_STATUS_ACTION = "${Components.CHANNEL_PREFIX}.action.INSTALL_STATUS"
         const val URI_GRANT_FLAGS =
             Intent.FLAG_GRANT_READ_URI_PERMISSION or
                 Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
