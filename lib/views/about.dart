@@ -70,8 +70,8 @@ class AboutView extends ConsumerWidget {
         _buildLinkItem(
           leading: buildLeading(AppGlyphs.cpu),
           title: appLocalizations.core,
-          url: 'https://github.com/concord-net/concord',
-          label: 'github.com/concord-net/concord',
+          url: 'https://github.com/Alumos/concord',
+          label: 'github.com/Alumos/concord',
         ),
         _buildLinkItem(
           leading: buildLeading(AppGlyphs.layers),
@@ -80,10 +80,16 @@ class AboutView extends ConsumerWidget {
           label: 'github.com/chen08209/prism_ui',
         ),
         _buildLinkItem(
-          leading: buildLeading(AppGlyphs.send),
-          title: 'Telegram',
-          url: 'https://t.me/FlClash',
-          label: 't.me/FlClash',
+          leading: buildLeading(AppGlyphs.code),
+          title: 'FlClash',
+          url: 'https://github.com/chen08209/FlClash',
+          label: 'github.com/chen08209/FlClash',
+        ),
+        _buildLinkItem(
+          leading: buildLeading(AppGlyphs.code),
+          title: 'meowx-core',
+          url: 'https://github.com/mmwx-group/meowx-core',
+          label: 'github.com/mmwx-group/meowx-core',
         ),
       ],
     );

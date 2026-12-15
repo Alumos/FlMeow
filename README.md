@@ -1,145 +1,111 @@
 <div align="center">
 
-<img src="assets/images/icon.png" alt="FlClash" width="88">
+<img src="assets/images/icon.png" alt="FlMeow Logo" width="112" />
 
-# FlClash
+# FlMeow Pre（Concord Rust 内核）
 
-A multi-platform proxy client based on the Concord core. Simple to use, open source and ad-free.
+**FlClash Pre 跨平台外壳 × Concord Rust 高性能内核 × Miu v2 / Snell v6 / AnyTLS+REALITY × 妙妙屋X 主控直连 & 喵窝组网**
 
-**English** · [简体中文](README_zh_CN.md)
+原生 Rust 异步内核带来更低内存占用与零 GC 抖动，同时完整支持妙妙屋X 协议生态、HTTPS MITM 模块、系统代理与虚拟网卡（TUN），开源无广告。
 
-[![Release](https://img.shields.io/github/v/release/concord-net/FlClash?style=flat-square&label=release)](https://github.com/concord-net/FlClash/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/concord-net/FlClash/total?style=flat-square&logo=github)](https://github.com/concord-net/FlClash/releases)
-[![License](https://img.shields.io/github/license/concord-net/FlClash?style=flat-square)](LICENSE)
-[![Telegram](https://img.shields.io/badge/Telegram-channel-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/FlClash)
+**简体中文** · [English](README_EN.md)
 
-[Website](https://concord-net.github.io/FlClash) · [Download](#download) · [Changelog](CHANGELOG.md) · [Build from source](#build-from-source)
+[![Pre-release](https://img.shields.io/github/v/release/Alumos/FlMeow?include_prereleases&style=flat-square&logo=github&label=Pre-release&color=6366F1)](https://github.com/Alumos/FlMeow/releases)
+[![Downloads](https://img.shields.io/github/downloads/Alumos/FlMeow/total?style=flat-square&logo=github&label=Downloads&color=8B5CF6)](https://github.com/Alumos/FlMeow/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/Alumos/FlMeow/build.yaml?branch=pre&style=flat-square&logo=githubactions&logoColor=white&label=CI%20pre)](https://github.com/Alumos/FlMeow/actions/workflows/build.yaml)
+[![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20macOS%20%7C%20Windows-0EA5E9?style=flat-square)](https://github.com/Alumos/FlMeow/releases)
+[![License](https://img.shields.io/github/license/Alumos/FlMeow?style=flat-square&label=License&color=10B981)](LICENSE)
+
+[核心特性](#核心特性) · [路线对比](#路线对比) · [下载安装](#下载安装) · [快速上手](#快速上手) · [常见问题](#常见问题) · [开源致谢](#开源致谢)
 
 </div>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="snapshots/preview-dark.png">
-    <img alt="FlClash dashboard on a MacBook and a phone" src="snapshots/preview.png" width="92%">
-  </picture>
-</p>
+---
 
-## Features
+## FlMeow Pre 是什么
 
-- **One app for Android, Windows, macOS and Linux**, with x64 and ARM64 builds on the desktop.
-- **Concord core** with rule routing, proxy groups, latency tests, system proxy and TUN mode.
-- **Profiles** from a subscription link or a file, with a built-in editor, override scripts, and custom rules,
-  proxies and proxy groups.
-- **Live views** of connections, requests, DNS queries and logs.
-- **Material You design with Apple-style interaction**: dynamic color, light and dark themes, continuous corners,
-  sheets that snap between heights, and layouts that adapt from phones to desktops, built on the
-  [prism_ui](https://github.com/chen08209/prism_ui) component library.
-- **Backup and restore** through WebDAV or a local file.
-- **Platform touches**: a Quick Settings tile, per-app proxy and Android TV support on Android; a tray menu and
-  global hotkeys on the desktop.
-- **Open source and ad-free**, licensed under GPL-3.0.
+**FlMeow Pre** 是 `Alumos/FlMeow` 的 `pre` 分支预发布线，基于 [FlClash (`pre`)](https://github.com/chen08209/FlClash) 与开源 Rust 内核 [Concord](https://github.com/concord-net/concord) 构建，通过独立内核分支 [`Alumos/concord`](https://github.com/Alumos/concord)（`flmeow` 分支）将妙妙屋X 生态的核心传输协议原生移植为 **Safe Rust** 实现。
 
-## Download
+> [!NOTE]
+> FlMeow Pre 使用完全独立的包名（`com.alumos.flmeow.pre`）、二进制名（`FlMeowPre` / `FlMeowPreCore`）、Windows Helper 服务（`FlMeowPreHelperService`）、安装包 GUID 与数据目录，**可与原版 FlClash 及 Go 内核版 FlMeow（`main` 分支）同机共存、互不覆盖**。
 
-Get the latest build from [GitHub Releases](https://github.com/concord-net/FlClash/releases/latest), or open the
-[website](https://concord-net.github.io/FlClash#download), which picks the right file for your device.
+## 核心特性
 
-| Platform | Packages | Notes |
-| --- | --- | --- |
-| Android | APK for `arm64` (arm64-v8a), `armv7` (armeabi-v7a) and `amd64` (x86_64) | Most phones use `arm64`. Also on the F-Droid repository below. |
-| Windows 10 and later | Installer (`.exe`) or portable `.zip`, for x64 and ARM64 | Pick ARM64 on Snapdragon and other ARM laptops. |
-| macOS 12 and later | DMG for Apple Silicon and Intel | Also on Homebrew. |
-| Linux | `.deb`, `.rpm` and AppImage, for x64 and ARM64 | See the tray note below. |
+- **纯 Rust 高性能 Concord 内核（[`Alumos/concord@flmeow`](https://github.com/Alumos/concord)）**
+  - **Miu v2 原生 Rust 实现（`concord-miu` + `concord-proxy`）**：完整支持外层 TLS 1.3（TLS / uTLS / REALITY / ECH）、9 种帧协议、HKDF-SHA256 派生去特征（含每通道随机 nonce 与小包整形表）、通道池（热池、服务端空闲协商、`min-idle-session` 突发预热、坏通道 64KB 透明重放）、UoT v2 UDP 以及 `raw=1` 内层 TLS 裸段透传。
+  - **Snell v6 & AnyTLS + REALITY**：Snell v6 通过 `sing-snell` 黄金向量交叉验证；AnyTLS 放开 `reality-opts` 解析与安全模式互斥校验。
+  - **Concord 原生增强能力**：原生用户态 TUN 协议栈（CUBIC / Reno / BBR）、HTTPS MITM 模块（兼容 Surge / Loon / Quantumult X / Stash 模块与 QuickJS 脚本）、Native Tailscale Mesh。
+- **妙妙屋X（MiaomiaowuX）主控直连**
+  - 支持账号密码、2FA / 恢复码登录，以及 **扫码 / `miaomiaowu://login` 深链登录**；
+  - 采用 **Ed25519 证书验签 + X25519 / HKDF-SHA256 / ChaCha20-Poly1305** 端到端加密通道（强制直连与 DoH 兜底）；
+  - 支持加密实时推送 `/api/secure/ws`，收到 `subscription_changed` 自动刷新订阅；
+  - 默认使用 MeowX 兼容订阅 UA，遇到返回分享链接的普通机场自动回退 `clash.meta`（设置页可随时切换）。
+- **喵窝（MeowNest）一键接入**
+  - 登录主控后一键 enroll 拿到 Headscale 控制地址与一次性密钥，自动接管到 Concord 原生 `mesh.tailscale`（天然先于代理模式与规则接管 tailnet 地址与 MagicDNS），并支持 `accept-inbound` 反向入站转接。
 
-<p>
-  <a href="https://chen08209.github.io/FlClash-fdroid-repo/repo?fingerprint=789D6D32668712EF7672F9E58DEEB15FBD6DCEEC5AE7A4371EA72F2AAE8A12FD"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" height="56"></a>
-  <a href="https://github.com/concord-net/FlClash/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
-</p>
+## 路线对比
 
-**Homebrew**
+| 特性维度 | FlClash Pre（原版） | FlMeow `main`（Go） | **FlMeow Pre（Rust）** |
+| --- | :---: | :---: | :---: |
+| 底层内核 | Concord（Rust） | `meowx-core`（Go） | **`Alumos/concord`（Rust）** |
+| Miu v2（去特征 + 通道池 + 裸段） | — | ✅ | **✅（Safe Rust）** |
+| Snell v6 / AnyTLS + REALITY | 部分（AnyTLS 无 REALITY） | ✅ | **✅** |
+| 原生 HTTPS MITM 模块 | ✅ | — | **✅** |
+| 妙妙屋X 主控加密直连 / 扫码 / WS 实时刷新 | — | 主控登录 | **✅** |
+| 喵窝（Headscale）Mesh 组网 | 手动配置 | 独立配置注入 | **✅（一键接入原生 Mesh）** |
+| 三端同机共存 | — | 与 FlClash 共存 | **✅（与 FlClash & FlMeow main 均共存）** |
 
-```bash
-brew tap chen08209/tap
-brew install --cask flclash
+## 下载安装
+
+前往 [GitHub Releases](https://github.com/Alumos/FlMeow/releases) 查找最新的 **`v*-rs.*`** Pre-release，下载对应平台的 `FlMeow-Pre-*` 安装包：
+
+| 平台 | 系统要求 | 安装包 | 说明 |
+| --- | --- | --- | --- |
+| **Android** | Android 7.0+ | `FlMeow-Pre-*-android-arm64.apk`<br>`FlMeow-Pre-*-android-armv7.apk`<br>`FlMeow-Pre-*-android-amd64.apk` | 现代手机选 `arm64` |
+| **macOS** | macOS 12+ | `FlMeow-Pre-*-macos-arm64.dmg`<br>`FlMeow-Pre-*-macos-amd64.dmg` | Apple Silicon 选 `arm64`，Intel 选 `amd64` |
+| **Windows** | Windows 10 / 11 | `FlMeow-Pre-*-windows-amd64-setup.exe`<br>`FlMeow-Pre-*-windows-amd64-portable.zip` | 推荐安装版 `.exe`，免安装选 `.zip` |
+
+> [!TIP]
+> 支持 `flmeowpre://install-config?url=<URL>`、`clash://`、`clashmeta://` 订阅导入深链，以及 `miaomiaowu://login?host=...&code=...` 主控快捷登录深链。
+
+## 快速上手
+
+1. **登录主控或导入订阅**：在「工具 → 妙妙屋X」登录主控（支持账密 / 2FA / 扫码深链）一键导入订阅，或直接粘贴订阅链接。
+2. **开启代理 / TUN**：在仪表盘启动核心，按需开启系统代理或虚拟网卡（TUN）。
+3. **开启喵窝**：在妙妙屋X 账号页一键打开「喵窝」，随后可在系统自带的 Tailscale 页面查看本机 `100.x` 地址与设备路径。
+
+## 常见问题
+
+<details>
+<summary>macOS 提示“已损坏”或无法打开未公证应用？</summary>
+
+由于暂无 Apple Developer 公证证书，拖入 `/Applications` 后在终端执行一次放行命令即可：
+
+```zsh
+xattr -dr com.apple.quarantine /Applications/FlMeowPre.app
 ```
 
-**macOS first launch**
+</details>
 
-The app is not notarized, so macOS refuses to open it the first time. After dragging it to Applications, run
-`xattr -dr com.apple.quarantine /Applications/FlClash*.app`, or choose Open Anyway under System Settings > Privacy &
-Security. Later updates install from inside the app.
+<details>
+<summary>Windows SmartScreen 拦截或提示风险？</summary>
 
-**Linux tray icon**
+开源构建暂未购买 EV 代码签名证书。弹窗时点击 **更多信息 → 仍要运行**；如开启了 Windows 智能应用控制拦截未签名的 `FlMeowPreCore.exe`，可参考应用内提示调整策略。
 
-The tray icon is a StatusNotifierItem. KDE Plasma, XFCE and most panels show it as is; GNOME needs the
-AppIndicator and KStatusNotifierItem Support extension.
+</details>
 
-**Unattended desktop**
+<details>
+<summary>关于默认订阅 User-Agent 的合规说明</summary>
 
-FlClash starts the core only after the disclaimer is accepted. Where nobody can click it, such as a container, set
-`FLCLASH_ACCEPT_DISCLAIMER=1` in the app's environment to accept it on first launch.
+FlMeow Pre 底层已原生实现 Miu v2、Snell v6 与 AnyTLS+REALITY，默认携带 `MeowX/` 兼容 UA 以便向你自建或已获授权的妙妙屋X 主控请求对应协议节点；可在设置页随时切回标准 UA，遇到仅认 `clash` 关键字的普通机场会自动回退 `clash.meta` 重试。
 
-## Usage
+</details>
 
-**Import a profile from a link.** Opening a link in this form imports the subscription into FlClash. The `clashmeta://`
-and `flclash://` schemes work the same way.
+## 开源致谢
 
-```text
-clash://install-config?url=<URL-encoded subscription link>
-```
+本项目基于 **GPL-3.0-or-later** 开源发布，谨向以下上游项目致谢：
 
-**Automate on Android.** Tasker, MacroDroid and similar apps can start, stop or toggle the proxy by starting an
-activity with one of these actions:
-
-```text
-com.follow.clash.action.START
-com.follow.clash.action.STOP
-com.follow.clash.action.TOGGLE
-```
-
-From a computer, the same works over adb:
-
-```bash
-adb shell am start -a com.follow.clash.action.TOGGLE
-```
-
-## Build from source
-
-You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 (release builds use 3.50.2),
-[Go](https://go.dev/dl/) 1.27 and [Rust](https://rustup.rs/) installed through rustup. Each platform builds on its own
-host, except Android, which builds anywhere.
-
-```bash
-git clone --recursive https://github.com/concord-net/FlClash.git
-cd FlClash
-flutter pub get
-dart run tool/package.dart android   # or windows, macos, linux
-```
-
-Packages land in `dist/`. The Go core and the Rust libraries are compiled as part of the Flutter build.
-
-| Platform | Also needed |
-| --- | --- |
-| Android | Android SDK with the NDK. Add `--arch arm64` to build a single ABI. |
-| Windows | GCC (MinGW-w64) for the core and [Inno Setup](https://jrsoftware.org/isinfo.php) 6 for the installer. |
-| macOS | Xcode and Node.js. The script installs `appdmg` through npm. |
-| Linux | Debian or Ubuntu. The script installs the build packages with apt and downloads `appimagetool`. |
-
-Run `dart run tool/package.dart --help` for the remaining options, such as `--targets` to build only some package formats or `--dry-run` to list the files a run would write.
-
-## Support
-
-Starring the repository is the easiest way to support the project. Questions and announcements go to the
-[Telegram channel](https://t.me/FlClash); bugs and feature requests go to
-[GitHub Issues](https://github.com/concord-net/FlClash/issues).
-
-<a href="https://star-history.com/#concord-net/FlClash&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=concord-net/FlClash&type=Date&theme=dark">
-    <img alt="Star history" src="https://api.star-history.com/svg?repos=concord-net/FlClash&type=Date" width="640">
-  </picture>
-</a>
-
-## License
-
-FlClash is released under the [GPL-3.0 license](LICENSE).
+- [FlClash](https://github.com/chen08209/FlClash) & [prism_ui](https://github.com/chen08209/prism_ui)
+- [Concord](https://github.com/concord-net/concord)
+- [meowx-core](https://github.com/mmwx-group/meowx-core) & [meowC](https://github.com/mmwx-group/meowC)
+- [sing-snell](https://github.com/sagernet/sing-snell)
