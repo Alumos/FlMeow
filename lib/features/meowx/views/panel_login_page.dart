@@ -132,6 +132,56 @@ class _MeowPanelLoginFormState extends ConsumerState<MeowPanelLoginForm> {
     return error.toString();
   }
 
+  Widget _buildTwoFactorSection(MeowStrings s, bool busy) {
+    return generateSection(
+      title: s.twoFactorTitle,
+      items: [
+        FormRow(
+          title: _useRecovery ? s.recoveryCode : s.twoFactorCode,
+          trailing: FormRowTextField(
+            controller: _codeController,
+            hintText: _useRecovery ? s.recoveryCodeHint : '000000',
+            autocorrect: false,
+            keyboardType: _useRecovery
+                ? TextInputType.text
+                : TextInputType.number,
+            textInputAction: TextInputAction.done,
+            inputFormatters: [FilteringTextInputFormatter.singleLineFormatter],
+            onFieldSubmitted: (_) {
+              if (!busy) {
+                unawaited(_submit2fa());
+              }
+            },
+          ),
+        ),
+        ListItem(
+          title: Text(_useRecovery ? s.useAuthenticator : s.useRecoveryCode),
+          onTap: busy
+              ? null
+              : () {
+                  setState(() {
+                    _useRecovery = !_useRecovery;
+                    _error = null;
+                    _codeController.clear();
+                  });
+                },
+        ),
+        ListItem(
+          title: Text(s.backToLogin),
+          onTap: busy
+              ? null
+              : () {
+                  setState(() {
+                    _twoFactorToken = null;
+                    _error = null;
+                    _codeController.clear();
+                  });
+                },
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = MeowStrings.of(context);
@@ -188,57 +238,7 @@ class _MeowPanelLoginFormState extends ConsumerState<MeowPanelLoginForm> {
             ],
           )
         else
-          generateSection(
-            title: s.twoFactorTitle,
-            items: [
-              FormRow(
-                title: _useRecovery ? s.recoveryCode : s.twoFactorCode,
-                trailing: FormRowTextField(
-                  controller: _codeController,
-                  hintText: _useRecovery ? s.recoveryCodeHint : '000000',
-                  autocorrect: false,
-                  keyboardType: _useRecovery
-                      ? TextInputType.text
-                      : TextInputType.number,
-                  textInputAction: TextInputAction.done,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.singleLineFormatter,
-                  ],
-                  onFieldSubmitted: (_) {
-                    if (!busy) {
-                      unawaited(_submit2fa());
-                    }
-                  },
-                ),
-              ),
-              ListItem(
-                title: Text(
-                  _useRecovery ? s.useAuthenticator : s.useRecoveryCode,
-                ),
-                onTap: busy
-                    ? null
-                    : () {
-                        setState(() {
-                          _useRecovery = !_useRecovery;
-                          _error = null;
-                          _codeController.clear();
-                        });
-                      },
-              ),
-              ListItem(
-                title: Text(s.backToLogin),
-                onTap: busy
-                    ? null
-                    : () {
-                        setState(() {
-                          _twoFactorToken = null;
-                          _error = null;
-                          _codeController.clear();
-                        });
-                      },
-              ),
-            ],
-          ),
+          _buildTwoFactorSection(s, busy),
         Padding(
           padding: const EdgeInsets.only(top: 16),
           child: FilledButton(
