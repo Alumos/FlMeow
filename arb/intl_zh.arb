@@ -955,6 +955,7 @@
   "ruleTextInvalid": "规则必须以受支持的类型开头，例如 DOMAIN,example.com,DIRECT",
   "ruleListInvalid": "规则必须是 YAML 列表，每项一条规则，例如 - DOMAIN,example.com,DIRECT",
   "shareLinksInvalid": "无法从链接中读取代理",
+  "subscriptionIsShareLinks": "订阅返回的是分享链接列表而不是 Clash 配置，请换用 Clash 格式的订阅链接",
   "shareLinkUnreadable": "无法从 {link} 中读取代理",
   "proxiesProfileLabel": "{name} 等 {count} 个代理",
   "singleShareLinkOnly": "这里只能填写一条链接，多条请在列表的快速编辑中填写",

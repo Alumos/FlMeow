@@ -3243,6 +3243,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shareLinksInvalid => 'Aucun proxy n’a pu être lu dans les liens';
 
   @override
+  String get subscriptionIsShareLinks =>
+      'L’abonnement a renvoyé des liens de partage et non une configuration Clash. Utilisez un lien d’abonnement au format Clash';
+
+  @override
   String shareLinkUnreadable(Object link) {
     return 'Aucun proxy n’a pu être lu dans $link';
   }

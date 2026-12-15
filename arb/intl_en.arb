@@ -1053,6 +1053,7 @@
   "ruleTextInvalid": "The rule must start with a supported type, such as DOMAIN,example.com,DIRECT",
   "ruleListInvalid": "The rules must be a YAML list with one rule per item, such as - DOMAIN,example.com,DIRECT",
   "shareLinksInvalid": "No proxy could be read from the links",
+  "subscriptionIsShareLinks": "The subscription returned share links, not a Clash config. Use a Clash-format subscription link",
   "shareLinkUnreadable": "No proxy could be read from {link}",
   "proxiesProfileLabel": "{name} and others ({count} proxies)",
   "@proxiesProfileLabel": {

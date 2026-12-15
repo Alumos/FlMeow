@@ -3127,6 +3127,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shareLinksInvalid => '링크에서 읽을 수 있는 프록시가 없습니다';
 
   @override
+  String get subscriptionIsShareLinks =>
+      '구독이 Clash 설정이 아닌 공유 링크를 반환했습니다. Clash 형식의 구독 링크를 사용하세요';
+
+  @override
   String shareLinkUnreadable(Object link) {
     return '읽을 수 있는 프록시가 없습니다: $link';
   }

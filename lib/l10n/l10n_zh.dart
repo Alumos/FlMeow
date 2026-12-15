@@ -3050,6 +3050,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shareLinksInvalid => '无法从链接中读取代理';
 
   @override
+  String get subscriptionIsShareLinks =>
+      '订阅返回的是分享链接列表而不是 Clash 配置，请换用 Clash 格式的订阅链接';
+
+  @override
   String shareLinkUnreadable(Object link) {
     return '无法从 $link 中读取代理';
   }

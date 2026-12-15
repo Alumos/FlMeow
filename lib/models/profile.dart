@@ -173,14 +173,22 @@ extension ProfileExtension on Profile {
     ValidateConfig validate,
     bool Function()? accept,
   ) async {
-    final response = await request.getFileResponseForUrl(url);
+    final response = await fetchClashSubscription(
+      (ua) => request.getFileResponseForUrl(url, userAgent: ua),
+      (res) => decompressUnlabeled(res.data ?? Uint8List(0)),
+    );
     final disposition = response.headers.firstValue('content-disposition');
     final userinfo = response.headers.firstValue('subscription-userinfo');
+    final interval = response.headers.firstValue('profile-update-interval');
     return copyWith(
       label: label.takeFirstValid([
+        subscriptionTitle(response.headers.firstValue('profile-title')),
         getFileNameForDisposition(disposition),
         defaultLabel,
       ]),
+      autoUpdateDuration: interval != null
+          ? subscriptionUpdateInterval(interval)
+          : autoUpdateDuration,
       subscriptionInfo: SubscriptionInfo.formHString(userinfo),
     )._saveFile(
       decompressUnlabeled(response.data ?? Uint8List(0)),

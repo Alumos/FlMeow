@@ -1,9 +1,12 @@
 import 'dart:io';
 
+import 'package:fl_clash/common/subscription_headers.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 extension PackageInfoExtension on PackageInfo {
-  String get ua => [
+  String get ua => meowxSubscriptionUa();
+
+  String get standardUa => [
     '$appName/v$version',
     'clash-verge',
     'Platform/${Platform.operatingSystem}',

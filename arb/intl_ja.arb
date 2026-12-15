@@ -955,6 +955,7 @@
   "ruleTextInvalid": "ルールは対応する種類で始めてください。例：DOMAIN,example.com,DIRECT",
   "ruleListInvalid": "ルールは 1 項目に 1 つのルールを書いた YAML リストにしてください。例：- DOMAIN,example.com,DIRECT",
   "shareLinksInvalid": "リンクからプロキシを読み取れませんでした",
+  "subscriptionIsShareLinks": "サブスクリプションが Clash 設定ではなく共有リンクを返しました。Clash 形式のサブスクリプションリンクを使用してください",
   "shareLinkUnreadable": "{link} からプロキシを読み取れませんでした",
   "proxiesProfileLabel": "{name} など{count}件のプロキシ",
   "singleShareLinkOnly": "ここにはリンクを 1 つだけ入力してください。複数の場合は一覧のクイック編集を使ってください",

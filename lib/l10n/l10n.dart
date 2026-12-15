@@ -5841,6 +5841,12 @@ abstract class AppLocalizations {
   /// **'No proxy could be read from the links'**
   String get shareLinksInvalid;
 
+  /// No description provided for @subscriptionIsShareLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'The subscription returned share links, not a Clash config. Use a Clash-format subscription link'**
+  String get subscriptionIsShareLinks;
+
   /// No description provided for @shareLinkUnreadable.
   ///
   /// In en, this message translates to:

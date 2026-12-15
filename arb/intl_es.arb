@@ -955,6 +955,7 @@
   "ruleTextInvalid": "La regla debe empezar con un tipo admitido, por ejemplo DOMAIN,example.com,DIRECT",
   "ruleListInvalid": "Las reglas deben ser una lista YAML con una regla por elemento, por ejemplo - DOMAIN,example.com,DIRECT",
   "shareLinksInvalid": "No se pudo leer ningún proxy de los enlaces",
+  "subscriptionIsShareLinks": "La suscripción devolvió enlaces para compartir, no una configuración de Clash. Usa un enlace de suscripción en formato Clash",
   "shareLinkUnreadable": "No se pudo leer ningún proxy de {link}",
   "proxiesProfileLabel": "{name} y otros ({count} proxies)",
   "singleShareLinkOnly": "Introduce aquí un solo enlace; para varios, usa la edición rápida de la lista",

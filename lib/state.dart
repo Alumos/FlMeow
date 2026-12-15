@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fl_clash/core/error_message.dart';
+import 'package:fl_clash/features/meowx/account/account_store.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/ui/ui.dart';
@@ -82,9 +83,16 @@ class GlobalState {
     }
   }
 
+  /// What a subscription is fetched with when no global UA is set: the MeowX
+  /// one makes the panel hand out its own node types.
+  String get defaultUa =>
+      container.read(meowSettingsProvider.select((state) => state.useMeowxUa))
+      ? packageInfo.ua
+      : packageInfo.standardUa;
+
   String get ua => container
       .read(patchClashConfigProvider.select((state) => state.globalUa))
-      .takeFirstValid([packageInfo.ua]);
+      .takeFirstValid([defaultUa]);
 
   Future<T?> loadingRun<T>(
     FutureOr<T> Function() futureFunction, {

@@ -955,6 +955,7 @@
   "ruleTextInvalid": "Правило должно начинаться с поддерживаемого типа, например DOMAIN,example.com,DIRECT",
   "ruleListInvalid": "Правила должны быть YAML-списком, по одному правилу в элементе, например - DOMAIN,example.com,DIRECT",
   "shareLinksInvalid": "Не удалось прочитать прокси из ссылок",
+  "subscriptionIsShareLinks": "Подписка вернула ссылки, а не конфигурацию Clash. Используйте ссылку на подписку в формате Clash",
   "shareLinkUnreadable": "Не удалось прочитать прокси из {link}",
   "proxiesProfileLabel": "{name} и другие ({count} прокси)",
   "singleShareLinkOnly": "Здесь укажите одну ссылку, несколько можно задать в быстром редактировании списка",

@@ -3220,6 +3220,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shareLinksInvalid => 'Не удалось прочитать прокси из ссылок';
 
   @override
+  String get subscriptionIsShareLinks =>
+      'Подписка вернула ссылки, а не конфигурацию Clash. Используйте ссылку на подписку в формате Clash';
+
+  @override
   String shareLinkUnreadable(Object link) {
     return 'Не удалось прочитать прокси из $link';
   }

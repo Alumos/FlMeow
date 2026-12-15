@@ -3072,6 +3072,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shareLinksInvalid => 'リンクからプロキシを読み取れませんでした';
 
   @override
+  String get subscriptionIsShareLinks =>
+      'サブスクリプションが Clash 設定ではなく共有リンクを返しました。Clash 形式のサブスクリプションリンクを使用してください';
+
+  @override
   String shareLinkUnreadable(Object link) {
     return '$link からプロキシを読み取れませんでした';
   }

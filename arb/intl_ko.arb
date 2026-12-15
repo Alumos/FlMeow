@@ -955,6 +955,7 @@
   "ruleTextInvalid": "규칙은 DOMAIN,example.com,DIRECT처럼 지원하는 유형으로 시작해야 합니다",
   "ruleListInvalid": "규칙은 항목마다 규칙 하나인 YAML 목록이어야 합니다. 예: - DOMAIN,example.com,DIRECT",
   "shareLinksInvalid": "링크에서 읽을 수 있는 프록시가 없습니다",
+  "subscriptionIsShareLinks": "구독이 Clash 설정이 아닌 공유 링크를 반환했습니다. Clash 형식의 구독 링크를 사용하세요",
   "shareLinkUnreadable": "읽을 수 있는 프록시가 없습니다: {link}",
   "proxiesProfileLabel": "{name} 외 (프록시 {count}개)",
   "singleShareLinkOnly": "여기에는 링크를 하나만 입력하세요. 여러 개는 목록의 빠른 편집에서 편집하세요",

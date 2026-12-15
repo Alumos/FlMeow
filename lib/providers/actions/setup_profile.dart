@@ -24,7 +24,7 @@ class _SetupProfileBuilder {
   }) async {
     final core = _core();
     final profileId = setupState.profileId;
-    final defaultUA = globalState.packageInfo.ua;
+    final defaultUA = globalState.defaultUa;
     final isCustom = setupState.profileType == ProfileType.custom;
     final scriptContent = isCustom ? null : await setupState.script?.content;
     final full =

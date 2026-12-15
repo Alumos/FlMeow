@@ -1,11 +1,13 @@
 import 'package:fl_clash/bootstrap.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/features/meowx/account/account_store.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod/riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final _packageInfo = PackageInfo(
   appName: 'FlClash',
@@ -20,6 +22,7 @@ void main() {
   late ProviderContainer container;
 
   setUpAll(() {
+    SharedPreferences.setMockInitialValues({});
     globalState.packageInfo = _packageInfo;
   });
 
@@ -44,7 +47,17 @@ void main() {
       setGlobalUa('');
 
       expect(globalState.ua, _packageInfo.ua);
-      expect(globalState.ua, contains('FlClash/v1.2.3'));
+      expect(globalState.ua, contains('mihomo/1.19.0 MeowX/'));
+      expect(_packageInfo.standardUa, contains('FlClash/v1.2.3'));
+    });
+
+    test('drops to the standard user agent once MeowX is turned off', () async {
+      setGlobalUa('');
+      await container
+          .read(meowSettingsProvider.notifier)
+          .update((state) => state.copyWith(useMeowxUa: false));
+
+      expect(globalState.ua, _packageInfo.standardUa);
     });
 
     test('prefers the configured global user agent', () {
