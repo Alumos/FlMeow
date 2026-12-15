@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:fl_clash/features/meowx/meowx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -285,7 +287,7 @@ void main() {
     });
   });
 
-  group('MeowSettings persistence', () {
+  group('MeowSettings persistence, strings, and entries', () {
     setUp(() async {
       await mockPreferences();
     });
@@ -327,5 +329,18 @@ void main() {
         );
       },
     );
+
+    test('resolves Chinese and English strings and exposes UI entry types', () {
+      final zh = MeowStrings.fromLocale(const Locale('zh', 'CN'));
+      final en = MeowStrings.fromLocale(const Locale('en', 'US'));
+      expect(zh.isZh, isTrue);
+      expect(en.isZh, isFalse);
+      expect(zh.panelTitle, isNot(equals(en.panelTitle)));
+      expect(zh.meshTitle, isNot(equals(en.meshTitle)));
+      expect(const MeowPanelEntry(), isA<MeowPanelEntry>());
+      expect(const MeowPanelLoginPage(), isA<MeowPanelLoginPage>());
+      expect(buildMeowPanelProfileMenuItem, isA<Function>());
+      expect(meowMeshOsName(), isNotEmpty);
+    });
   });
 }
