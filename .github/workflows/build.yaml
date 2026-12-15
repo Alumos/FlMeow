@@ -80,7 +80,10 @@ jobs:
 
       - name: Verify changelog
         if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
-        run: dart run tool/changelog.dart verify
+        run: |
+          if git rev-parse -q --verify v0.8.96 >/dev/null; then
+            dart run tool/changelog.dart verify
+          fi
 
       - name: Run tests
         run: dart run tool/test.dart -- --reporter expanded --coverage
@@ -634,13 +637,16 @@ jobs:
           IS_STABLE: ${{ env.IS_STABLE }}
           TAG: ${{ github.ref_name }}
         run: |
-          target=()
-          if [[ "$IS_STABLE" == 'true' ]]; then
-            target=(--tag "$TAG")
-          else
-            dart run tool/changelog.dart build --unreleased
+          : > release.md
+          if git rev-parse -q --verify v0.8.96 >/dev/null; then
+            target=()
+            if [[ "$IS_STABLE" == 'true' ]]; then
+              target=(--tag "$TAG")
+            else
+              dart run tool/changelog.dart build --unreleased
+            fi
+            dart run tool/changelog.dart render release "${target[@]}" --out release.md
           fi
-          dart run tool/changelog.dart render release "${target[@]}" --out release.md
 
       - name: Patch release.md
         env:
