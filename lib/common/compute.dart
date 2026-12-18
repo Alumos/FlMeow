@@ -3,6 +3,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:freezed_annotation/freezed_annotation.dart'
     show EqualUnmodifiableListView;
 
+import 'constant.dart';
 import 'proxy_index.dart';
 import 'string.dart';
 
@@ -39,7 +40,7 @@ List<Group> _sortGroupsByDelay({
   final ranksByUrl = <String, Map<String, int>>{};
   final result = <Group>[];
   for (final group in groups) {
-    final testUrl = group.testUrl.takeFirstValid([defaultTestUrl]);
+    final testUrl = resolveDelayTestUrl(group.testUrl, defaultTestUrl);
     final groupRanks = ranksByUrl[testUrl] ??= groupDelayRanks(
       groups: groups,
       testUrl: testUrl,
@@ -84,7 +85,7 @@ List<Group> computeHideTimeout({
   List<Group>? updated;
   for (var g = 0; g < groups.length; g++) {
     final group = groups[g];
-    final delays = delayMap[group.testUrl.takeFirstValid([defaultTestUrl])];
+    final delays = delayMap[resolveDelayTestUrl(group.testUrl, defaultTestUrl)];
     if (delays == null || delays.isEmpty) {
       updated?.add(group);
       continue;
@@ -155,6 +156,13 @@ SelectedProxyState computeRealSelectedProxyState(
   );
 }
 
+String resolveDelayTestUrl(String? groupTestUrl, String fallbackTestUrl) {
+  if (fallbackTestUrl == tcpDelayTestUrl) {
+    return tcpDelayTestUrl;
+  }
+  return groupTestUrl.takeFirstValid([fallbackTestUrl]);
+}
+
 String delayTestKey(String testUrl, String proxyName) {
   return '$testUrl\u0000$proxyName';
 }
@@ -172,7 +180,7 @@ DelayState computeProxyDelayState({
     selectedMap: selectedMap,
   );
   final currentDelayMap =
-      delayMap[state.testUrl.takeFirstValid([testUrl])] ?? {};
+      delayMap[resolveDelayTestUrl(state.testUrl, testUrl)] ?? {};
   final delay = currentDelayMap[state.proxyName];
   return DelayState(delay: delay ?? 0, group: state.group);
 }

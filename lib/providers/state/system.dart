@@ -164,15 +164,14 @@ TrayDelays trayDelays(Ref ref) {
   final groups = ref.watch(currentGroupsStateProvider).value;
   final allGroups = ref.watch(groupsProvider);
   final selectedMap = ref.watch(selectedMapProvider);
-  final defaultTestUrl = ref.watch(
-    patchClashConfigProvider.select((state) => state.testUrl),
-  );
+  final defaultTestUrl = ref.watch(realTestUrlProvider());
   final urlOf = <String, String>{};
   final groupsByUrl = <String, List<Group>>{};
   for (final group in groups) {
-    final testUrl = urlOf[group.name] = group.testUrl.takeFirstValid([
+    final testUrl = urlOf[group.name] = resolveDelayTestUrl(
+      group.testUrl,
       defaultTestUrl,
-    ]);
+    );
     (groupsByUrl[testUrl] ??= []).add(group);
   }
   final byUrl = <String, Map<String, int>>{};

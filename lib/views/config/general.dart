@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
+import 'package:fl_clash/features/meowx/account/account_store.dart';
+import 'package:fl_clash/features/meowx/strings.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/mitm.dart';
@@ -29,6 +33,34 @@ class UaItem extends ConsumerWidget {
       title: Text(appLocalizations.userAgent),
       subtitle: Text(globalUa ?? appLocalizations.defaultText),
       widget: const UserAgentsView(),
+    );
+  }
+}
+
+class DelayTestModeItem extends ConsumerWidget {
+  const DelayTestModeItem({super.key});
+
+  @override
+  Widget build(BuildContext context, ref) {
+    final s = MeowStrings.of(context);
+    final mode = ref.watch(
+      meowSettingsProvider.select((state) => state.delayTestMode),
+    );
+    return ListItem<DelayTestMode>.options(
+      title: Text(s.delayTestMode),
+      options: DelayTestMode.values,
+      value: mode,
+      textBuilder: (value) => switch (value) {
+        DelayTestMode.http => s.delayTestModeHttp,
+        DelayTestMode.tcp => s.delayTestModeTcp,
+      },
+      onChanged: (value) {
+        unawaited(
+          ref
+              .read(meowSettingsProvider.notifier)
+              .update((state) => state.copyWith(delayTestMode: value)),
+        );
+      },
     );
   }
 }
@@ -350,6 +382,7 @@ class GeneralView extends ConsumerWidget {
 
   List<Widget> _connectionItems() {
     return [
+      const DelayTestModeItem(),
       const DelayTestTimeoutItem(),
       _appSettingToggle(
         title: (l) => l.trafficUsage,

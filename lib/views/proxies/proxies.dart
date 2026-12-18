@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/meowx/account/account_store.dart';
+import 'package:fl_clash/features/meowx/strings.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
@@ -35,11 +39,21 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
     ref.read(proxiesStyleSettingProvider.notifier).update(update);
   }
 
+  void _updateDelayTestMode(DelayTestMode mode) {
+    unawaited(
+      ref
+          .read(meowSettingsProvider.notifier)
+          .update((state) => state.copyWith(delayTestMode: mode)),
+    );
+  }
+
   List<PopupMenuItem> _buildMenuItems(
     BuildContext context,
     ProxiesStyleProps style,
+    DelayTestMode delayTestMode,
   ) {
     final appLocalizations = context.appLocalizations;
+    final meowStrings = MeowStrings.of(context);
     return [
       _optionsMenuItem(
         glyph: AppGlyphs.appsList,
@@ -100,6 +114,18 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
           onSelected: (iconStyle) =>
               _updateStyle((state) => state.copyWith(iconStyle: iconStyle)),
         ),
+      _optionsMenuItem(
+        glyph: AppGlyphs.bolt,
+        label: meowStrings.delayTestMode,
+        section: const PopupMenuSection(),
+        options: DelayTestMode.values,
+        value: delayTestMode,
+        textOf: (mode) => switch (mode) {
+          DelayTestMode.http => meowStrings.delayTestModeHttp,
+          DelayTestMode.tcp => meowStrings.delayTestModeTcp,
+        },
+        onSelected: _updateDelayTestMode,
+      ),
       PopupMenuItem(
         glyph: AppGlyphs.eyeOff,
         label: appLocalizations.hideTimeoutProxies,
@@ -153,6 +179,9 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
   @override
   Widget build(BuildContext context) {
     final style = ref.watch(proxiesStyleSettingProvider);
+    final delayTestMode = ref.watch(
+      meowSettingsProvider.select((state) => state.delayTestMode),
+    );
     final isLoading = ref.watch(loadingProvider(LoadingTag.proxies));
     final isInit = ref.watch(initProvider);
     final isUnlisted =
@@ -177,7 +206,9 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
             tooltip: context.appLocalizations.scrollToSelected,
           ),
       ],
-      menuItems: picker ? const [] : _buildMenuItems(context, style),
+      menuItems: picker
+          ? const []
+          : _buildMenuItems(context, style, delayTestMode),
       title: context.appLocalizations.proxies,
       searchState: AppBarSearchState(onSearch: _onSearch),
       body: switch (style.type) {

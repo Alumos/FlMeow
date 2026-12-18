@@ -10,29 +10,40 @@ import '../panel/models.dart';
 
 const meowSettingsStorageKey = 'flmeow.meowx_settings.v1';
 
+enum DelayTestMode { http, tcp }
+
 class MeowSettings {
   const MeowSettings({
     this.account = const MeowAccount(),
     this.useMeowxUa = true,
+    this.delayTestMode = DelayTestMode.http,
   });
 
   final MeowAccount account;
   final bool useMeowxUa;
+  final DelayTestMode delayTestMode;
 
-  MeowSettings copyWith({MeowAccount? account, bool? useMeowxUa}) {
+  MeowSettings copyWith({
+    MeowAccount? account,
+    bool? useMeowxUa,
+    DelayTestMode? delayTestMode,
+  }) {
     return MeowSettings(
       account: account ?? this.account,
       useMeowxUa: useMeowxUa ?? this.useMeowxUa,
+      delayTestMode: delayTestMode ?? this.delayTestMode,
     );
   }
 
   Map<String, dynamic> toJson() => {
     'account': account.toJson(),
     'useMeowxUa': useMeowxUa,
+    'delayTestMode': delayTestMode.name,
   };
 
   factory MeowSettings.fromJson(Map<String, dynamic> json) {
     final rawAccount = json['account'];
+    final rawDelayTestMode = json['delayTestMode']?.toString();
     return MeowSettings(
       account: rawAccount is Map
           ? MeowAccount.fromJson(rawAccount.cast<String, dynamic>())
@@ -40,6 +51,9 @@ class MeowSettings {
       useMeowxUa: json['useMeowxUa'] is bool
           ? json['useMeowxUa'] as bool
           : true,
+      delayTestMode: rawDelayTestMode == DelayTestMode.tcp.name
+          ? DelayTestMode.tcp
+          : DelayTestMode.http,
     );
   }
 
@@ -47,10 +61,11 @@ class MeowSettings {
   bool operator ==(Object other) =>
       other is MeowSettings &&
       other.account == account &&
-      other.useMeowxUa == useMeowxUa;
+      other.useMeowxUa == useMeowxUa &&
+      other.delayTestMode == delayTestMode;
 
   @override
-  int get hashCode => Object.hash(account, useMeowxUa);
+  int get hashCode => Object.hash(account, useMeowxUa, delayTestMode);
 }
 
 class MeowSettingsNotifier extends Notifier<MeowSettings> {
