@@ -36,9 +36,7 @@ void main() {
     expect(resolveDelayTestUrl(null, defaultTestUrl), defaultTestUrl);
   });
 
-  test(
-    'realTestUrlProvider switches to tcp:// when TCP mode is selected',
-    () async {
+  test('realTestUrlProvider uses tcp:// in TCP mode', () async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
 
